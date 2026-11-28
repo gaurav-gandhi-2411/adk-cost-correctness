@@ -7,6 +7,7 @@ import asyncio
 import contextlib
 import io
 import os
+from datetime import date
 from typing import Any
 
 from google.adk.agents.llm_agent import LlmAgent
@@ -102,13 +103,13 @@ def _replay_model(steps: list[Step], *, name: str = "replay-fake") -> BaseLlm:
             )
             for cumulative_out in step.partial_outputs:  # Gemini reports cumulative usage per chunk
                 yield LlmResponse(
-                    model_version=step.model,
+                    model_version=step.served_as or step.model,
                     content=content,
                     partial=True,
                     usage_metadata=_usage(step, cumulative_out, final=False),
                 )
             yield LlmResponse(
-                model_version=step.model,
+                model_version=step.served_as or step.model,
                 content=content,
                 grounding_metadata=grounding,
                 usage_metadata=_usage(step, step.output, final=True),
@@ -181,5 +182,5 @@ def run_case(case: Case, adapter: CostPluginAdapter) -> Score:
     return score(case, outcome)
 
 
-def run_all(adapter: CostPluginAdapter) -> list[Score]:
-    return [run_case(c, adapter) for c in all_cases()]
+def run_all(adapter: CostPluginAdapter, on: date | None = None) -> list[Score]:
+    return [run_case(c, adapter) for c in all_cases(on)]

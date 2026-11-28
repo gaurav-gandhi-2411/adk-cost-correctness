@@ -3,12 +3,13 @@ wrong the way real tools do. The tests prove the suite passes the first and fail
 scorecard cannot be an artefact of a badly written fixture, and the suite is satisfiable by code that
 is not one of the tools it scores.
 
-``ReferencePlugin`` prices from the SAME published rates the cases are written from (``cases.RATES``)
-plus the grounding rules; a model it has no rate for is reported unknown, never guessed.
+``ReferencePlugin`` prices from the SAME published rates the cases are written from (``cases.rates_on``,
+for today) plus the grounding rules; a model it has no rate for is reported unknown, never guessed.
 """
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from google.adk.plugins import BasePlugin
@@ -20,6 +21,7 @@ from ..cases import (
     OUTPUT_PER_M,
     RATES,
     Case,
+    rates_on,
 )
 from ..scoring import Outcome
 from .base import RunContext
@@ -42,7 +44,7 @@ class ReferencePlugin(BasePlugin):
         if model not in RATES:
             self.unknown.append(model)  # never guess
             return
-        rin, rout, rcache, raudio = RATES[model]
+        rin, rout, rcache, raudio = rates_on(model, date.today())
         u = llm_response.usage_metadata
         cached = u.cached_content_token_count or 0
         audio = 0

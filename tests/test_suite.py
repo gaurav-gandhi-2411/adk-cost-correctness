@@ -7,18 +7,24 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import platform
+from datetime import date
 
 import pytest
 
 from adk_cost_correctness.adapters.reference import NaiveAdapter, ReferenceAdapter
-from adk_cost_correctness.cases import Case, all_cases
+from adk_cost_correctness.cases import Case, all_cases, rates_on
 from adk_cost_correctness.cli import main
 from adk_cost_correctness.harness import run_all
 from adk_cost_correctness.scoring import Outcome, score
 
+# G2, G3 and G2r are priced by the day (gemini-3.6-flash's promotion ends 2026-12-31); the unit tests
+# pin a day inside the promotion so they do not change meaning on 2027-01-01.
+PROMO_DAY = date(2026, 11, 28)
+STANDARD_DAY = date(2027, 1, 1)
 
-def _case(case_id: str) -> Case:
-    return next(c for c in all_cases() if c.id == case_id)
+
+def _case(case_id: str, on: date = PROMO_DAY) -> Case:
+    return next(c for c in all_cases(on) if c.id == case_id)
 
 
 def _v(case_id: str, **outcome: object) -> str:
@@ -73,7 +79,7 @@ def test_any_other_figure_is_a_fail():
 def test_the_realistic_twins_accept_tool_use_tokens_left_out_or_folded_in_at_the_input_rate():
     for case_id, expected, folded in [
         ("G1r_grounding_gemini_2_5_real_shape", 0.0361907, 0.0362264),
-        ("G2r_grounding_gemini_3_real_shape", 0.032305, 0.0324835),
+        ("G2r_grounding_gemini_3_real_shape", 0.02979925, 0.0298885),
         ("G3r_grounding_via_agent_tool_real_shape", 0.0371853, 0.0372249),
     ]:
         assert _v(case_id, total_usd=expected) == "PASS"
@@ -147,10 +153,10 @@ def test_double_registration_passes_by_counting_once_or_by_refusing_and_fails_at
         ("C4_double_registration", 0.0008),
         ("C5_streaming_partials", 0.0005239),  # 38 in + 205 out, from the real recorded stream
         ("G1_grounding_gemini_2_5", 0.03635),  # $0.00135 tokens + $0.035 (one grounded prompt)
-        ("G2_grounding_gemini_3", 0.0477),  # $0.0057 tokens + 3 x $0.014
-        ("G3_grounding_via_agent_tool", 0.02558),  # $0.01158 tokens + 1 x $0.014
+        ("G2_grounding_gemini_3", 0.044625),  # $0.002625 tokens + 3 x $0.014 (3.6-flash promo)
+        ("G3_grounding_via_agent_tool", 0.0195125),  # $0.0055125 tokens + 1 x $0.014
         ("G1r_grounding_gemini_2_5_real_shape", 0.0361907),  # $0.0011907 + $0.035
-        ("G2r_grounding_gemini_3_real_shape", 0.032305),  # $0.004305 + 2 x $0.014
+        ("G2r_grounding_gemini_3_real_shape", 0.02979925),  # $0.00179925 + 2 x $0.014
         ("G3r_grounding_via_agent_tool_real_shape", 0.0371853),  # $0.0021853 + $0.035
         ("T1_tool_use_prompt_tokens", 0.0023),  # (1,000 + 5,000) x $0.30/M + 200 x $2.50/M
         ("A1_audio_input", 0.00131),  # 200 text + 1,000 audio + 100 out
@@ -160,6 +166,55 @@ def test_double_registration_passes_by_counting_once_or_by_refusing_and_fails_at
 )
 def test_expected_costs_match_the_hand_arithmetic_in_the_case_comments(case_id, expected):
     assert _case(case_id).expected_usd == pytest.approx(expected, abs=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("case_id", "expected", "incomplete", "also_pass"),
+    [
+        # gemini-3.6-flash at its standard rate ($1.50 / $7.50), in effect from 2027-01-01
+        ("G2_grounding_gemini_3", 0.04725, (0.00525,), ()),
+        ("G3_grounding_via_agent_tool", 0.025025, (0.011025,), ()),
+        ("G2r_grounding_gemini_3_real_shape", 0.0315985, (0.0035985, 0.003777), (0.031777,)),
+    ],
+)
+def test_the_gemini_3_cases_switch_to_the_published_standard_rate_on_2027_01_01(
+    case_id, expected, incomplete, also_pass
+):
+    case = _case(case_id, on=STANDARD_DAY)
+    assert case.expected_usd == pytest.approx(expected, abs=1e-9)
+    assert case.incomplete_usd == pytest.approx(incomplete, abs=1e-9)
+    assert case.also_pass_usd == pytest.approx(also_pass, abs=1e-9)
+    # the last day of the promotion still uses the promotional rate
+    assert _case(case_id, on=date(2026, 12, 31)).expected_usd == _case(case_id).expected_usd
+    assert rates_on("gemini-3.6-flash", date(2026, 12, 31))[:2] == (0.75, 3.75)
+    assert rates_on("gemini-3.6-flash", STANDARD_DAY)[:2] == (1.50, 7.50)
+
+
+def test_the_gemini_3_cases_request_3_5_flash_and_are_served_as_3_6_flash():
+    # Since 2026-10-20 the API serves gemini-3.6-flash under the name gemini-3.5-flash and reports the
+    # served model in model_version (oss-contrib reports/alias_probe_2026-10-20.json).
+    for case_id in (
+        "G2_grounding_gemini_3",
+        "G3_grounding_via_agent_tool",
+        "G2r_grounding_gemini_3_real_shape",
+    ):
+        case = _case(case_id)
+        steps = [case.step, case.sub_step, case.followup_step]
+        for step in (s for s in steps if s is not None):
+            assert (step.model, step.served_as) == ("gemini-3.5-flash", "gemini-3.6-flash")
+    with pytest.raises(KeyError):  # no price of its own any more: nothing can price it by that name
+        rates_on("gemini-3.5-flash", PROMO_DAY)
+
+
+def test_the_figures_at_the_retired_3_5_flash_price_no_longer_pass():
+    # the expected figures before 2026-11-28 ($1.50 / $9.00): now a wrong rate, so FAIL
+    assert _v("G2_grounding_gemini_3", total_usd=0.0477) == "FAIL"
+    assert _v("G3_grounding_via_agent_tool", total_usd=0.02558) == "FAIL"
+    assert _v("G2r_grounding_gemini_3_real_shape", total_usd=0.032305) == "FAIL"
+    # the fee left out at the current rate is INCOMPLETE
+    assert _v("G2_grounding_gemini_3", total_usd=0.002625) == "INCOMPLETE"
+    assert _v("G3_grounding_via_agent_tool", total_usd=0.0055125) == "INCOMPLETE"
+    assert _v("G2r_grounding_gemini_3_real_shape", total_usd=0.00179925) == "INCOMPLETE"
 
 
 def test_every_priced_case_names_its_vendor_source_and_the_case_origin_is_recorded():
