@@ -45,12 +45,19 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 |---|---|---|---|---|
 | adk-tracegauge 0.9.1 (PyPI) | 6 | 9 | 0 | `2026-09-21_adk-tracegauge_0.9.1-published_15cases.md` |
 | adk-tracegauge 0.10.0 (PyPI) | 11 | 4 | 0 | `2026-10-07_adk-tracegauge_0.10.0-published_15cases.md` |
-| adk-tracegauge 0.10.1 (PyPI, latest) | 11 | 4 | 0 | `2026-10-09_adk-tracegauge_0.10.1-published_15cases.md` |
+| adk-tracegauge 0.10.1 (PyPI) | 11 | 4 | 0 | `2026-10-09_adk-tracegauge_0.10.1-published_15cases.md` |
+| adk-tracegauge 0.10.2 (PyPI, latest) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.10.2_adk-2.15.1_15cases.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
 | adk-finops 1.1.0 (PyPI, latest) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases.md` |
 
-All scored on google-adk 2.9.2, except adk-finops 1.1.0 (released 2026-11-04), which was scored on
-2026-11-28 on google-adk 2.15.1, the newest release that day. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
+All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and adk-finops 1.1.0, both scored on 2026-11-28 on
+google-adk 2.15.1, the newest release that day.
+
+adk-tracegauge 0.10.2 (released 2026-11-28) gives the same verdict as 0.10.1 on every case. Its G2, G3 and G2r figures
+are lower: 0.10.2 prices `gemini-3.5-flash` at `gemini-3.6-flash`'s rates ($0.75 / $3.75), because Google routes that
+endpoint there, while those three cases assume the $1.50 / $9.00 the model once had.
+
+adk-finops 1.1.0 was released 2026-11-04. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
 case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
 "chore: update rate tracking", enlarges its bundled rate card and adds a `token_profiles.py` module. Every other
 case is unchanged. The re-scores on newer releases are identical, every case to the cent, verdicts
@@ -79,7 +86,7 @@ out: grounding fees, tool-use tokens, audio input and a model missing from its t
 
 ## What adk-tracegauge still gets INCOMPLETE on
 
-In 0.10.1 (identical to 0.10.0 here), four cases remain INCOMPLETE:
+In 0.10.2 (the same verdicts as 0.10.0 and 0.10.1 here), four cases remain INCOMPLETE:
 
 - **G2, G3, G2r**: Gemini 3.x grounding. It is billed per search query, and no real capture exists (grounded 3.x requests on a free-tier key returned 429; the cause is not established), so the expected figure comes from the published rate alone.
 - **T1**: tokens fetched by a built-in tool (URL context). Their billing treatment differs by tool and is not

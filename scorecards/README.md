@@ -32,6 +32,7 @@ the versions.
 | `2026-10-26_adk-tracegauge_0.10.1_adk-2.13.0_15cases.md` | adk-tracegauge | 0.10.1 PUBLISHED, google-adk 2.13.0, after the 2026-10-23 shutdown date | three outcomes, 15 cases | 11 PASS / 4 INCOMPLETE / 0 FAIL (identical to the 2.12.0 card) |
 | `2026-10-26_adk-finops_1.0.3_adk-2.13.0_15cases.md` | adk-finops | 1.0.3 PUBLISHED, google-adk 2.13.0 | three outcomes, 15 cases | 5 PASS / 5 INCOMPLETE / 5 FAIL (identical to the 2.12.0 card) |
 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases.md` | adk-finops | 1.1.0 PUBLISHED (latest release), google-adk 2.15.1 | three outcomes, 15 cases | 6 PASS / 5 INCOMPLETE / 4 FAIL (M2 FAIL -> PASS; the other 15 rows identical to the 1.0.3 card) |
+| `2026-11-28_adk-tracegauge_0.10.2_adk-2.15.1_15cases.md` | adk-tracegauge | 0.10.2 PUBLISHED (latest release), google-adk 2.15.1, from the relocked `uv.lock` | three outcomes, 15 cases | 11 PASS / 4 INCOMPLETE / 0 FAIL (same verdicts as 0.10.1; G2, G3 and G2r figures lower because 0.10.2 prices `gemini-3.5-flash` as the routed alias of `gemini-3.6-flash`) |
 
 The two superseded files are kept for history: they used the first rule and only the five cases chosen after
 the fact (see the README disclosure).
