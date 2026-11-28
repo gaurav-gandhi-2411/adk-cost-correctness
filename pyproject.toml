@@ -23,7 +23,7 @@ dependencies = ["google-adk>=2.6.0"]
 [project.optional-dependencies]
 # Adapters for the tools under test; the suite itself needs none of them.
 adk-tracegauge = ["adk-tracegauge>=0.8.1"]
-adk-finops = ["adk-finops==1.0.3"]
+adk-finops = ["adk-finops==1.1.0"]
 
 [project.scripts]
 adk-cost-correctness = "adk_cost_correctness.cli:main"
