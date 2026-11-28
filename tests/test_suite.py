@@ -258,6 +258,34 @@ def test_the_reference_plugin_passes_every_case():
     assert [(s.case_id, s.reason) for s in results if s.verdict != "PASS"] == []
 
 
+def test_the_reference_plugin_does_not_mistake_a_new_response_for_a_counted_one(monkeypatch):
+    # It used to dedupe by id() alone; a garbage-collected response's id can be reused by a new one,
+    # which was then dropped as "registered twice" (G3, CI python 3.12, 2026-11-28). Force every id()
+    # to collide: two distinct responses must both be counted, and the same one twice must still raise.
+    import asyncio
+
+    from google.adk.models.llm_response import LlmResponse
+    from google.genai import types as T
+
+    from adk_cost_correctness.adapters import reference
+
+    monkeypatch.setattr(reference, "id", lambda _obj: 1, raising=False)
+
+    def resp() -> LlmResponse:
+        usage = T.GenerateContentResponseUsageMetadata(
+            prompt_token_count=1_000, candidates_token_count=200
+        )
+        return LlmResponse(model_version="gemini-2.5-flash", usage_metadata=usage)
+
+    plugin = reference.ReferencePlugin()
+    first, second = resp(), resp()
+    for r in (first, second):
+        asyncio.run(plugin.after_model_callback(callback_context=None, llm_response=r))
+    assert plugin.total == pytest.approx(2 * 0.0008, abs=1e-12)
+    with pytest.raises(RuntimeError, match="registered twice"):
+        asyncio.run(plugin.after_model_callback(callback_context=None, llm_response=first))
+
+
 def test_the_naive_plugin_does_not_pass_the_cases_it_is_wrong_on():
     by_id = {s.case_id: s for s in run_all(NaiveAdapter())}
     assert (
