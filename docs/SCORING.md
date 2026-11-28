@@ -62,7 +62,8 @@ ADK's `GoogleSearchAgentTool`, the path on which a callback-based fee hook keyed
 
 G1-G3 set no `tool_use_prompt_token_count`. Real Gemini 2.5 Google Search responses captured 2026-09-21
 through ADK (6 of 6 grounded calls, adk-tracegauge repo `docs/design/data/real_grounding_2026-09-21.jsonl`)
-always carry one (115-148 tokens). G1-G3 are kept **unchanged** (cases are not adjusted after scoring) but
+always carry one (115-148 tokens). G1-G3 are kept **unchanged** in their token counts (cases are not adjusted
+after scoring; the one exception, a vendor price change for G2/G3/G2r on 2026-11-28, is in the changelog) but
 they do not describe what a real grounded call looks like; read their results with that in mind. The twins
 **G1r-G3r** use the token counts of those real captures (G1r: capture A; G3r: capture C, root and sub-agent
 calls; G2r reuses the 2.5 counts because no Gemini 3.x grounded response could be captured with a free-tier
@@ -84,11 +85,13 @@ invalid (`adk-cost-correctness run` exits 2).
 The original five cases (C1-C5) were written after the author had seen where one of the scored tools fell
 short. The counter-cases and this three-outcome rule were written afterwards, and committed BEFORE the
 tools were scored on them; the results were not consulted and no case or rule was changed after scoring.
-See the README disclosure and `git log`.
+See the README disclosure and `git log`. Later: on 2026-11-28 G2, G3 and G2r were updated after Google
+stopped publishing a price for the model they request (scorer changelog); no rule changed.
 
 ## What the suite does not cover
 
-Other providers beyond gpt-4o and claude-opus-5, long-context tiers, promo windows, Batch/Flex tiers,
+Other providers beyond gpt-4o and claude-opus-5, long-context tiers, promo windows (except
+gemini-3.6-flash's, which G2, G3 and G2r follow since 2026-11-28; see the changelog), Batch/Flex tiers,
 explicit-cache storage fees (billed on cache lifetime, not derivable from per-call usage), budget guards,
 exporters, dashboards. Absence from this suite is not a claim of correctness.
 
@@ -109,3 +112,31 @@ changed. The rule text above has not been edited by any entry.
   a flagged figure equal to the expected one still passes. **The rule text was not changed** (this is the
   scorer implementing it as already written). Test: `test_a_declared_lower_bound_is_incomplete_but_an_undeclared_wrong_figure_still_fails`.
   Effect on published results, by re-scoring both tools: see `scorecards/`.
+- **2026-11-28 -- case change: G2, G3 and G2r follow the model Google actually serves.** Not a scorer bug: a
+  vendor change. **Made after observing the pricing change, and after both tools had been scored on the old
+  figures** (the 2026-11-28 scorecards for adk-finops 1.1.0 and adk-tracegauge 0.10.2). The three cases
+  requested `gemini-3.5-flash` and priced it at $1.50 in / $9.00 out per 1M tokens, the rate Google published
+  for that model on 2026-09-21. Google no longer publishes a price for `gemini-3.5-flash`: its deprecations
+  page says the endpoint "automatically routes API requests to gemini-3.6-flash" (read 2026-11-28), and a
+  real request to `gemini-3.5-flash` on 2026-10-20 came back with `model_version` `gemini-3.6-flash` (the
+  author's capture, oss-contrib `reports/alias_probe_2026-10-20.json`). So the fixture now requests
+  `gemini-3.5-flash` and its responses report `gemini-3.6-flash` (`Step.served_as`), and the expected figures
+  use gemini-3.6-flash's published rates, re-verified on ai.google.dev/gemini-api/docs/pricing on
+  2026-11-28: **$0.75 / $3.75 through 2026-12-31, $1.50 / $7.50 from 2027-01-01**. Both rates are published
+  with their dates, so the cases carry both and price by the day they are scored on (`cases.rates_on`; the
+  scorecard header says which day). The grounding fee ($14 per 1,000 search requests on Gemini 3.x) and the
+  token counts are unchanged. The new figures were computed and committed before either tool was re-scored.
+
+  | Case | Old expected (fee left out) | New, through 2026-12-31 (fee left out) | New, from 2027-01-01 (fee left out) |
+  |---|---|---|---|
+  | G2 | $0.047700 ($0.005700) | $0.044625 ($0.002625) | $0.047250 ($0.005250) |
+  | G3 | $0.025580 ($0.011580) | $0.0195125 ($0.0055125) | $0.025025 ($0.011025) |
+  | G2r | $0.032305 ($0.004305; tool-use folded in $0.0324835) | $0.02979925 ($0.00179925; folded in $0.0298885) | $0.0315985 ($0.0035985; folded in $0.031777) |
+
+  The arithmetic is in the comments beside each case in `cases.py`. **The verdict rules are unchanged**, as is
+  the rule text above; no other case changed. A figure at the old $1.50 / $9.00 rate is now a wrong rate (FAIL).
+  Tests: `test_expected_costs_match_the_hand_arithmetic_in_the_case_comments`,
+  `test_the_gemini_3_cases_switch_to_the_published_standard_rate_on_2027_01_01`,
+  `test_the_gemini_3_cases_request_3_5_flash_and_are_served_as_3_6_flash`,
+  `test_the_figures_at_the_retired_3_5_flash_price_no_longer_pass`. Effect on published results, by re-scoring
+  both tools after this entry was committed: see `scorecards/`.
