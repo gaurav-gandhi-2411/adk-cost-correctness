@@ -32,7 +32,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "adk-finops", marker = "extra == 'adk-finops'", specifier = "==1.0.3" },
+    { name = "adk-finops", marker = "extra == 'adk-finops'", specifier = "==1.1.0" },
     { name = "adk-tracegauge", marker = "extra == 'adk-tracegauge'", specifier = ">=0.8.1" },
     { name = "google-adk", specifier = ">=2.6.0" },
 ]
@@ -47,23 +47,23 @@ dev = [
 
 [[package]]
 name = "adk-finops"
-version = "1.0.3"
+version = "1.1.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/af/b9/0fc347e59b009d5fd3915e78742601d60cc8f99f949aed781f05d7397e46/adk_finops-1.0.3.tar.gz", hash = "sha256:f97b9ce78c4f2c1ca6280e02ee82299af67a3b7b63d138c220ced266d03bb117", size = 148062, upload-time = "2026-10-03T13:07:36.071Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0c/b0/31302c83c0cb084f3b7d8aa80216f47f930ad3c3e522403321d69c9423bc/adk_finops-1.1.0.tar.gz", hash = "sha256:310eeb82e0c9676420dae89276175acf0dd1a39a80d5db59d70595e65136d608", size = 192919, upload-time = "2026-11-04T18:04:49.794Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/80/98/ce9f0b67f9beaf966a606e1ca6e0e89d93d13e13b9c84f37483004c78575/adk_finops-1.0.3-py3-none-any.whl", hash = "sha256:9c59bc6e3bc83a5c5431958b5e3d75c4bb3360d64e774c66557f0594b8571d7a", size = 137764, upload-time = "2026-10-03T13:07:34.625Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/8a/cdd4620a811eb27e5e0ae2053310df11041021e8cd1541f7830b1181b01f/adk_finops-1.1.0-py3-none-any.whl", hash = "sha256:844ed3ac56c195e3f60b43265cad72dffb1e0a3636ac6b49e8bd3dea21059cc6", size = 183786, upload-time = "2026-11-04T18:04:48.156Z" },
 ]
 
 [[package]]
 name = "adk-tracegauge"
-version = "0.10.2"
+version = "0.11.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "google-adk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/38/c4/7f1746a1007c405bff090c2f970c896d2526152366a498637a8a3e64b50b/adk_tracegauge-0.10.2.tar.gz", hash = "sha256:5fc826c73f1913bbcfee6c6c32fff220034ab7aaf49825d13613fba21759788b", size = 387281, upload-time = "2026-11-28T14:24:08.254Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/40/7c/a3eaa7ae8d1df3c6f2f6766be64a3e2b4cc98ba679a0f04ee72668a6deae/adk_tracegauge-0.11.0.tar.gz", hash = "sha256:5529a7c3053f2a3163451ab78b55837a20a8197e13af630ceaf4fbc7b281862e", size = 391737, upload-time = "2026-11-28T17:03:58.954Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/de/8e/1d6041e18806e56db85419e86e4cf650a41d48ae40ced41b062ba6847564/adk_tracegauge-0.10.2-py3-none-any.whl", hash = "sha256:40d4a21a27701f6b86c7661218dfaf3e9df90e2ca73f51c6f778c269eddf6f96", size = 174961, upload-time = "2026-11-28T14:24:06.843Z" },
+    { url = "https://files.pythonhosted.org/packages/92/b4/4b37e28eaf089e379e078b4a4405af1b43983c1dc660e3d5f80302853ecb/adk_tracegauge-0.11.0-py3-none-any.whl", hash = "sha256:f0a63dfdfe040522a05732f4d6dc2df08bd601de451a9cad34b4d48e1d9d7db7", size = 175235, upload-time = "2026-11-28T17:03:57.459Z" },
 ]
 
 [[package]]

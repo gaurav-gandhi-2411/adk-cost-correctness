@@ -46,16 +46,32 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 | adk-tracegauge 0.9.1 (PyPI) | 6 | 9 | 0 | `2026-09-21_adk-tracegauge_0.9.1-published_15cases.md` |
 | adk-tracegauge 0.10.0 (PyPI) | 11 | 4 | 0 | `2026-10-07_adk-tracegauge_0.10.0-published_15cases.md` |
 | adk-tracegauge 0.10.1 (PyPI) | 11 | 4 | 0 | `2026-10-09_adk-tracegauge_0.10.1-published_15cases.md` |
-| adk-tracegauge 0.10.2 (PyPI, latest) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.10.2_adk-2.15.1_15cases.md` |
+| adk-tracegauge 0.10.2 (PyPI) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.10.2_adk-2.15.1_15cases.md` |
+| adk-tracegauge 0.11.0 (PyPI, latest) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.11.0_adk-2.15.1_15cases_g-cases-updated.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
-| adk-finops 1.1.0 (PyPI, latest) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases.md` |
+| adk-finops 1.1.0 (PyPI, latest) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases_g-cases-updated.md` |
 
-All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and adk-finops 1.1.0, both scored on 2026-11-28 on
-google-adk 2.15.1, the newest release that day.
+All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and 0.11.0 and adk-finops 1.1.0, scored on 2026-11-28
+on google-adk 2.15.1, the newest release that day. The 0.11.0 and 1.1.0 rows use the updated G2, G3 and G2r
+(below).
 
 adk-tracegauge 0.10.2 (released 2026-11-28) gives the same verdict as 0.10.1 on every case. Its G2, G3 and G2r figures
 are lower: 0.10.2 prices `gemini-3.5-flash` at `gemini-3.6-flash`'s rates ($0.75 / $3.75), because Google routes that
-endpoint there, while those three cases assume the $1.50 / $9.00 the model once had.
+endpoint there, while those three cases assumed the $1.50 / $9.00 the model once had.
+
+**G2, G3 and G2r were updated on 2026-11-28, after both tools had been scored on them.** Google no longer
+publishes a price for `gemini-3.5-flash`, and a real request to it returns `gemini-3.6-flash` as the served model.
+The three cases now request `gemini-3.5-flash`, report `gemini-3.6-flash`, and price it at its published rate:
+$0.75 / $3.75 per 1M tokens through 2026-12-31, $1.50 / $7.50 from 2027-01-01. Through 2026-12-31 the expected
+totals are $0.044625 (G2, was $0.047700), $0.0195125 (G3, was $0.025580) and $0.02979925 (G2r, was $0.032305).
+The new figures were committed before either tool was re-scored, and the scoring rules did not change
+(`docs/SCORING.md`, scorer changelog). No verdict changed for either tool:
+
+- adk-tracegauge 0.11.0 (released 2026-11-28; no pricing change since 0.10.2) reports $0.0026250, $0.0055125 and
+  $0.0017993, each now exactly the case's "grounding fee left out" figure: still INCOMPLETE, flagged.
+- adk-finops 1.1.0 now prices the served `gemini-3.6-flash` at $0.75 / $3.75. G2 moves from $0.0057000 to
+  $0.0026250 and G2r from $0.0043050 to $0.0017993, both still INCOMPLETE (fee left out, not flagged). G3 moves
+  from $0.0255800 to $0.0195125 and still PASSES.
 
 adk-finops 1.1.0 was released 2026-11-04. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
 case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
@@ -86,7 +102,7 @@ out: grounding fees, tool-use tokens, audio input and a model missing from its t
 
 ## What adk-tracegauge still gets INCOMPLETE on
 
-In 0.10.2 (the same verdicts as 0.10.0 and 0.10.1 here), four cases remain INCOMPLETE:
+In 0.11.0 (the same verdicts as 0.10.0, 0.10.1 and 0.10.2 here), four cases remain INCOMPLETE:
 
 - **G2, G3, G2r**: Gemini 3.x grounding. It is billed per search query, and no real capture exists (grounded 3.x requests on a free-tier key returned 429; the cause is not established), so the expected figure comes from the published rate alone.
 - **T1**: tokens fetched by a built-in tool (URL context). Their billing treatment differs by tool and is not
@@ -121,6 +137,7 @@ case that checks the figure. Each case here scores the dollar figure and the com
 
 The author maintains adk-tracegauge. The five original cases were chosen after a hands-on comparison showed
 where adk-finops fell short on them; the counter-cases were added the same day, committed before either tool
-was scored on them, and no case or rule changed after scoring. Which counter-cases to write was still the
+was scored on them, and no case or rule changed after scoring, except G2, G3 and G2r on 2026-11-28 after a
+vendor price change (see Results). Which counter-cases to write was still the
 author's choice. The suite says nothing about budget guards, exporters or dashboards. To contest a fixture or
 an adapter, open an issue with the arithmetic.

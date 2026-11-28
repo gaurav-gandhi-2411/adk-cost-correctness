@@ -3,12 +3,13 @@ wrong the way real tools do. The tests prove the suite passes the first and fail
 scorecard cannot be an artefact of a badly written fixture, and the suite is satisfiable by code that
 is not one of the tools it scores.
 
-``ReferencePlugin`` prices from the SAME published rates the cases are written from (``cases.RATES``)
-plus the grounding rules; a model it has no rate for is reported unknown, never guessed.
+``ReferencePlugin`` prices from the SAME published rates the cases are written from (``cases.rates_on``,
+for today) plus the grounding rules; a model it has no rate for is reported unknown, never guessed.
 """
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from google.adk.plugins import BasePlugin
@@ -20,6 +21,7 @@ from ..cases import (
     OUTPUT_PER_M,
     RATES,
     Case,
+    rates_on,
 )
 from ..scoring import Outcome
 from .base import RunContext
@@ -30,19 +32,22 @@ class ReferencePlugin(BasePlugin):
         super().__init__(name="reference_cost")
         self.total = 0.0
         self.unknown: list[str] = []
-        self._seen: set[int] = set()
+        # The response objects themselves, compared by identity. Keeping only id() values was wrong: once
+        # an earlier response is garbage-collected CPython may give its id to a new response, which was
+        # then refused as "already counted" (G3's final root call on CI, python 3.12, 2026-11-28).
+        self._seen: list[Any] = []
 
     async def after_model_callback(self, *, callback_context: Any, llm_response: Any) -> None:
         if llm_response.partial or llm_response.usage_metadata is None:
             return  # a partial chunk repeats usage the final response reports; price the final one
-        if id(llm_response) in self._seen:
+        if any(seen is llm_response for seen in self._seen):
             raise RuntimeError("registered twice: this response was already counted")
-        self._seen.add(id(llm_response))
+        self._seen.append(llm_response)
         model = llm_response.model_version or ""
         if model not in RATES:
             self.unknown.append(model)  # never guess
             return
-        rin, rout, rcache, raudio = RATES[model]
+        rin, rout, rcache, raudio = rates_on(model, date.today())
         u = llm_response.usage_metadata
         cached = u.cached_content_token_count or 0
         audio = 0

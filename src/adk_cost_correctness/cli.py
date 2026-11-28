@@ -9,6 +9,7 @@ import json
 import platform
 import sys
 from collections import Counter
+from datetime import date
 
 from .cases import all_cases
 from .harness import run_all
@@ -43,8 +44,9 @@ def main(argv: list[str] | None = None) -> int:
 
     module, cls = ADAPTERS[args.adapter]
     adapter = getattr(importlib.import_module(module), cls)()
-    cases = {c.id: c for c in all_cases()}
-    scores = run_all(adapter)
+    day = date.today()  # G2, G3 and G2r are priced at the rates published for this day
+    cases = {c.id: c for c in all_cases(day)}
+    scores = run_all(adapter, day)
     sanity = next(s for s in scores if s.case_id == "S0_sanity")
     graded = [s for s in scores if s.case_id != "S0_sanity"]
     tally = Counter(s.verdict for s in graded)
@@ -54,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = {
             "tool": adapter.version(),
             "resolved": resolved,
+            "priced_for": day.isoformat(),
             "sanity_passed": sanity.passed,
             "tally": {v: tally.get(v, 0) for v in ("PASS", "INCOMPLETE", "FAIL")},
             "of": len(graded),
@@ -63,6 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"Scorecard: {adapter.version()}")
         print("Resolved: " + ", ".join(f"{name} {v}" for name, v in resolved.items()))
+        print(f"Expected figures: vendor rates published for {day.isoformat()}")
         print(f"{'case':30} {'origin':9} {'result':11} detail")
         for s in scores:
             print(f"{s.case_id:30} {cases[s.case_id].origin:9} {s.verdict:11} {s.reason}")
