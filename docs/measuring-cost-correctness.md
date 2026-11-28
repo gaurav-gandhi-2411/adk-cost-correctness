@@ -47,8 +47,13 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 | adk-tracegauge 0.10.0 (PyPI) | 11 | 4 | 0 | `2026-10-07_adk-tracegauge_0.10.0-published_15cases.md` |
 | adk-tracegauge 0.10.1 (PyPI, latest) | 11 | 4 | 0 | `2026-10-09_adk-tracegauge_0.10.1-published_15cases.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
+| adk-finops 1.1.0 (PyPI, latest) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases.md` |
 
-All scored on google-adk 2.9.2. The re-scores on newer releases are identical, every case to the cent, verdicts
+All scored on google-adk 2.9.2, except adk-finops 1.1.0 (released 2026-11-04), which was scored on
+2026-11-28 on google-adk 2.15.1, the newest release that day. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
+case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
+"chore: update rate tracking", enlarges its bundled rate card and adds a `token_profiles.py` module. Every other
+case is unchanged. The re-scores on newer releases are identical, every case to the cent, verdicts
 and detail text included: adk-tracegauge 0.10.1 on google-adk 2.11.0, 2.12.0 and 2.13.0, and adk-finops 1.0.3 on
 2.12.0 and 2.13.0 (`2026-10-19_adk-tracegauge_0.10.1_adk-2.12.0_15cases.md`,
 `2026-10-19_adk-finops_1.0.3_adk-2.12.0_15cases.md`, `2026-10-26_adk-tracegauge_0.10.1_adk-2.13.0_15cases.md`,
@@ -60,7 +65,7 @@ The 0.10.0 row was scored on the published wheel; the same code scored identical
 (`2026-10-07_adk-tracegauge_main-921ac68_0.10.0-candidate_15cases.md`) before release, against an outcome
 written down in advance.
 
-**adk-finops** fails C1, C4, G3r, A1 and M2. The maintainer called C1 and C4 intended behaviour; M2 shares C1's mechanism and was not reported separately. On C1
+**adk-finops** 1.0.3 fails C1, C4, G3r, A1 and M2; 1.1.0 passes M2 and fails the other four. The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
 (a model with no published price priced at a fallback rate) the maintainer wrote on 2026-09-23: "We are not
 doing a pre-check whether model pricing is available or not, and output will reflect the tokens so user can
 calculate with the available price or better way is to register it with the package as mentioned here." On C4 (a doubly
