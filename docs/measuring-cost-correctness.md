@@ -47,13 +47,16 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 | adk-tracegauge 0.10.0 (PyPI) | 11 | 4 | 0 | `2026-10-07_adk-tracegauge_0.10.0-published_15cases.md` |
 | adk-tracegauge 0.10.1 (PyPI) | 11 | 4 | 0 | `2026-10-09_adk-tracegauge_0.10.1-published_15cases.md` |
 | adk-tracegauge 0.10.2 (PyPI) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.10.2_adk-2.15.1_15cases.md` |
-| adk-tracegauge 0.11.0 (PyPI, latest) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.11.0_adk-2.15.1_15cases_g-cases-updated.md` |
+| adk-tracegauge 0.11.0 (PyPI) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.11.0_adk-2.15.1_15cases_g-cases-updated.md` |
+| adk-tracegauge 0.11.0 (PyPI, latest), updated gemini-2.5-flash cases | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
-| adk-finops 1.1.0 (PyPI, latest) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases_g-cases-updated.md` |
+| adk-finops 1.1.0 (PyPI) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases_g-cases-updated.md` |
+| adk-finops 1.1.0 (PyPI, latest), updated gemini-2.5-flash cases | 8 | 5 | 2 | `2026-12-14_adk-finops_1.1.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
 
 All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and 0.11.0 and adk-finops 1.1.0, scored on 2026-11-28
 on google-adk 2.15.1, the newest release that day. The 0.11.0 and 1.1.0 rows use the updated G2, G3 and G2r
-(below).
+(below); the two rows marked "updated gemini-2.5-flash cases" were scored on 2026-12-14, on the same google-adk,
+after the second case update (below). They are the current results.
 
 adk-tracegauge 0.10.2 (released 2026-11-28) gives the same verdict as 0.10.1 on every case. Its G2, G3 and G2r figures
 are lower: 0.10.2 prices `gemini-3.5-flash` at `gemini-3.6-flash`'s rates ($0.75 / $3.75), because Google routes that
@@ -73,6 +76,26 @@ The new figures were committed before either tool was re-scored, and the scoring
   $0.0026250 and G2r from $0.0043050 to $0.0017993, both still INCOMPLETE (fee left out, not flagged). G3 moves
   from $0.0255800 to $0.0195125 and still PASSES.
 
+**Every gemini-2.5-flash case was updated on 2026-12-14, after both tools had been scored on it.** Since
+2026-12-01 Google serves `gemini-3.5-flash-lite` to requests for `gemini-2.5-flash` (its deprecations page: "API
+requests to gemini-2.5-flash automatically route to the replacement model, gemini-3.5-flash-lite, at Gemini 3.5
+Flash-Lite rates"), and a real request on 2026-12-13 returned `gemini-3.5-flash-lite` as the served model. Ten
+cases (S0, C2-C5, G1, G1r, G3r, T1, A1) now request `gemini-2.5-flash`, report `gemini-3.5-flash-lite`, and are
+priced at its published rates: the same $0.30 / $2.50 / $0.03 text rates, so six of them keep their figures, but
+Google Search grounding is billed per search request ($14 per 1,000) and audio input at the one $0.30 input
+rate. G1 is now $0.043350 (was $0.036350), G1r $0.0291907 (was $0.0361907), G3r $0.0161853 (was $0.0371853) and
+A1 $0.000610 (was $0.001310). The new figures were committed before either tool was re-scored, and the scoring
+rules did not change (`docs/SCORING.md`, scorer changelog 2026-12-14). Verdicts moved for both tools:
+
+- adk-tracegauge 0.11.0: G1, G1r, G3r and A1 went from PASS to INCOMPLETE, so 11 / 4 / 0 became 7 / 8 / 0.
+  This happened on 2026-12-01, when the tool started pricing the served model, not with the case change; a
+  re-score on the old figures that day gave the same 7 / 8 / 0. It leaves out the Gemini 3.x grounding fee
+  (as on G2, G3 and G2r) and the audio tokens, both flagged.
+- adk-finops 1.1.0: G3r and A1 went from FAIL to PASS, so 6 / 5 / 4 became 8 / 5 / 2. The tool did not change.
+  It charges the Gemini 3.x per-query fee and prices audio at the text rate; both were wrong for
+  gemini-2.5-flash and are right for what Google now serves. Read them as the case no longer separating the
+  behaviour. A1 in particular no longer tests a separate audio rate, because the served model has none.
+
 adk-finops 1.1.0 was released 2026-11-04. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
 case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
 "chore: update rate tracking", enlarges its bundled rate card and adds a `token_profiles.py` module. Every other
@@ -88,7 +111,8 @@ The 0.10.0 row was scored on the published wheel; the same code scored identical
 (`2026-10-07_adk-tracegauge_main-921ac68_0.10.0-candidate_15cases.md`) before release, against an outcome
 written down in advance.
 
-**adk-finops** 1.0.3 fails C1, C4, G3r, A1 and M2; 1.1.0 passes M2 and fails the other four. The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
+**adk-finops** 1.0.3 fails C1, C4, G3r, A1 and M2; 1.1.0 passes M2 and, since the 2026-12-14 case update,
+G3r and A1 (above), and fails C1 and C4. The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
 (a model with no published price priced at a fallback rate) the maintainer wrote on 2026-09-23: "We are not
 doing a pre-check whether model pricing is available or not, and output will reflect the tokens so user can
 calculate with the available price or better way is to register it with the package as mentioned here." On C4 (a doubly
@@ -102,13 +126,18 @@ out: grounding fees, tool-use tokens, audio input and a model missing from its t
 
 ## What adk-tracegauge still gets INCOMPLETE on
 
-In 0.11.0 (the same verdicts as 0.10.0, 0.10.1 and 0.10.2 here), four cases remain INCOMPLETE:
+In 0.11.0 on the cases as updated 2026-12-14, eight cases are INCOMPLETE (on the earlier cases it was four, the
+same as 0.10.0, 0.10.1 and 0.10.2):
 
-- **G2, G3, G2r**: Gemini 3.x grounding. It is billed per search query, and no real capture exists (grounded 3.x requests on a free-tier key returned 429; the cause is not established), so the expected figure comes from the published rate alone.
+- **G2, G3, G2r, and since 2026-12-01 G1, G1r, G3r**: Gemini 3.x grounding (G1, G1r and G3r request
+  gemini-2.5-flash, which is now served by gemini-3.5-flash-lite). It is billed per search query, and no real capture exists (grounded 3.x requests on a free-tier key returned 429; the cause is not established), so the expected figure comes from the published rate alone.
 - **T1**: tokens fetched by a built-in tool (URL context). Their billing treatment differs by tool and is not
   documented for this one.
+- **A1** (since 2026-12-01): audio input on `gemini-3.5-flash-lite`. Google publishes one $0.30 input rate for
+  text, image, video and audio, but the tool's table has no audio rate for that model, so it leaves the audio
+  tokens out, flagged.
 
-Five INCOMPLETE cases (G1, G1r, G3r, A1, M1) became PASS by pricing things the vendor publishes a price for: audio input where a
+In 0.10.0, five INCOMPLETE cases (G1, G1r, G3r, A1, M1) became PASS by pricing things the vendor publishes a price for: audio input where a
 page lists an audio rate, per-model cached rates (gpt-4o caches at 0.5x of input, gpt-4.1 at 0.25x, not the
 0.1x the table assumed), and the Google Search grounding fee on the Gemini API for Gemini 2.5. A total that
 includes a grounding fee is labelled an upper bound, because Google's free allowance cannot be seen from a
