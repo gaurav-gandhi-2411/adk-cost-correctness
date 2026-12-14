@@ -48,7 +48,8 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 | adk-tracegauge 0.10.1 (PyPI) | 11 | 4 | 0 | `2026-10-09_adk-tracegauge_0.10.1-published_15cases.md` |
 | adk-tracegauge 0.10.2 (PyPI) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.10.2_adk-2.15.1_15cases.md` |
 | adk-tracegauge 0.11.0 (PyPI) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.11.0_adk-2.15.1_15cases_g-cases-updated.md` |
-| adk-tracegauge 0.11.0 (PyPI, latest), updated gemini-2.5-flash cases | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
+| adk-tracegauge 0.11.0 (PyPI), updated gemini-2.5-flash cases | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
+| adk-tracegauge 0.11.1 (PyPI, latest) | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.1_adk-2.15.1_15cases.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
 | adk-finops 1.1.0 (PyPI) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases_g-cases-updated.md` |
 | adk-finops 1.1.0 (PyPI, latest), updated gemini-2.5-flash cases | 8 | 5 | 2 | `2026-12-14_adk-finops_1.1.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
@@ -56,7 +57,9 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and 0.11.0 and adk-finops 1.1.0, scored on 2026-11-28
 on google-adk 2.15.1, the newest release that day. The 0.11.0 and 1.1.0 rows use the updated G2, G3 and G2r
 (below); the two rows marked "updated gemini-2.5-flash cases" were scored on 2026-12-14, on the same google-adk,
-after the second case update (below). They are the current results.
+after the second case update (below). adk-tracegauge 0.11.1 (released 2026-12-14) was scored the same day on
+the same cases and gives the same verdict and figure on every case as 0.11.0: its changes touch no model or
+component the cases use. These are the current results.
 
 adk-tracegauge 0.10.2 (released 2026-11-28) gives the same verdict as 0.10.1 on every case. Its G2, G3 and G2r figures
 are lower: 0.10.2 prices `gemini-3.5-flash` at `gemini-3.6-flash`'s rates ($0.75 / $3.75), because Google routes that
