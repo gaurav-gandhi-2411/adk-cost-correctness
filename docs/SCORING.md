@@ -63,7 +63,8 @@ ADK's `GoogleSearchAgentTool`, the path on which a callback-based fee hook keyed
 G1-G3 set no `tool_use_prompt_token_count`. Real Gemini 2.5 Google Search responses captured 2026-09-21
 through ADK (6 of 6 grounded calls, adk-tracegauge repo `docs/design/data/real_grounding_2026-09-21.jsonl`)
 always carry one (115-148 tokens). G1-G3 are kept **unchanged** in their token counts (cases are not adjusted
-after scoring; the one exception, a vendor price change for G2/G3/G2r on 2026-11-28, is in the changelog) but
+after scoring; the exceptions, vendor changes for G2/G3/G2r on 2026-11-28 and for every gemini-2.5-flash
+case on 2026-12-14, are in the changelog) but
 they do not describe what a real grounded call looks like; read their results with that in mind. The twins
 **G1r-G3r** use the token counts of those real captures (G1r: capture A; G3r: capture C, root and sub-agent
 calls; G2r reuses the 2.5 counts because no Gemini 3.x grounded response could be captured with a free-tier
@@ -86,7 +87,8 @@ The original five cases (C1-C5) were written after the author had seen where one
 short. The counter-cases and this three-outcome rule were written afterwards, and committed BEFORE the
 tools were scored on them; the results were not consulted and no case or rule was changed after scoring.
 See the README disclosure and `git log`. Later: on 2026-11-28 G2, G3 and G2r were updated after Google
-stopped publishing a price for the model they request (scorer changelog); no rule changed.
+stopped publishing a price for the model they request, and on 2026-12-14 every gemini-2.5-flash case
+after Google began serving gemini-3.5-flash-lite under that name (scorer changelog); no rule changed.
 
 ## What the suite does not cover
 
@@ -140,3 +142,43 @@ changed. The rule text above has not been edited by any entry.
   `test_the_gemini_3_cases_request_3_5_flash_and_are_served_as_3_6_flash`,
   `test_the_figures_at_the_retired_3_5_flash_price_no_longer_pass`. Effect on published results, by re-scoring
   both tools after this entry was committed: see `scorecards/`.
+
+- **2026-12-14 -- case change: every gemini-2.5-flash case follows the model Google actually serves.** Not a
+  scorer bug: a vendor change, the same kind as the 2026-11-28 entry. **Made after observing the change, and
+  after both tools had been scored on the old figures**: re-scored from the lock on 2026-12-14, adk-tracegauge
+  0.11.0 went from 11/4/0 to 7/8/0 (G1, G1r, G3r and A1 PASS -> INCOMPLETE) because it prices a
+  `gemini-2.5-flash` response as `gemini-3.5-flash-lite`, while the fixture still reported `gemini-2.5-flash`
+  (oss-contrib `reports/autonomous/2026-12-14_scores/`). Since 2026-12-01, Google's deprecations page says
+  "API requests to gemini-2.5-flash automatically route to the replacement model, gemini-3.5-flash-lite, at
+  Gemini 3.5 Flash-Lite rates" (read 2026-12-14), and a real request to `gemini-2.5-flash` on
+  2026-12-13T20:27Z came back with `model_version` `gemini-3.5-flash-lite` (the author's capture, oss-contrib
+  `reports/alias_probe_2026-12-14_gemini-2.5.json`). So S0, C2-C5, G1, G1r, G3r, T1 and A1 still request
+  `gemini-2.5-flash` and their responses now report `gemini-3.5-flash-lite` (`Step.served_as`; C5's recorded
+  stream is replayed unchanged except for that field). The expected figures use gemini-3.5-flash-lite's
+  published rates, read on ai.google.dev/gemini-api/docs/pricing on 2026-12-14: **$0.30 in (text / image /
+  video / audio) / $2.50 out / $0.03 cached per 1M tokens; Google Search grounding "5,000 free search requests
+  per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests"**. The text rates are
+  gemini-2.5-flash's, so S0, C2-C5 and T1 keep their figures. Two things change: grounding is billed per search
+  request on a Gemini 3 model, not once per grounded prompt; and audio input is billed at the one input rate,
+  not gemini-2.5-flash's $1.00/M. No case requests gemini-2.5-pro, so it needs no change. The new figures were
+  computed and committed before either tool was re-scored.
+
+  | Case | Old expected (fee or audio left out) | New expected (fee or audio left out) |
+  |---|---|---|
+  | G1 | $0.036350 ($0.001350) | $0.043350 ($0.001350): $0.001350 + 3 x $0.014 |
+  | G1r | $0.0361907 ($0.0011907; tool-use folded in $0.0362264) | $0.0291907 ($0.0011907; folded in $0.0292264): + 2 x $0.014 |
+  | G3r | $0.0371853 ($0.0021853; tool-use folded in $0.0372249) | $0.0161853 ($0.0021853; folded in $0.0162249): + 1 x $0.014 |
+  | A1 | $0.001310 ($0.000310) | $0.000610 ($0.000310): 1,200 x $0.30/M + 100 x $2.50/M |
+  | S0, C2, C3, C4, C5, T1 | unchanged | unchanged (same text rates) |
+
+  The arithmetic is in the comments beside each case in `cases.py`. **The verdict rules are unchanged**, as is
+  the rule text above; no other case changed. A figure at the old gemini-2.5-flash grounding or audio rate is
+  now a wrong rate (FAIL). **A1 no longer tests what its title used to say**: the served model has one input
+  rate for text and audio, so pricing every prompt token at the text rate is now the correct figure (the
+  in-repo naive plugin, which ignores audio, now passes A1; the test records that). The case stays, because a
+  tool that leaves the audio tokens out still scores INCOMPLETE. Tests:
+  `test_expected_costs_match_the_hand_arithmetic_in_the_case_comments`,
+  `test_the_gemini_2_5_flash_cases_are_served_as_3_5_flash_lite`,
+  `test_the_figures_at_the_retired_gemini_2_5_flash_rates_no_longer_pass`,
+  `test_the_reference_plugin_passes_every_case`. Effect on published results, by re-scoring both tools after
+  this entry was committed: see `scorecards/`.
