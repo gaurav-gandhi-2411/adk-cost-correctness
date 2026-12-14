@@ -8,13 +8,21 @@ were read from the vendor's own page on the date in ``sources``. The suite has t
 * ``origin="counter"`` (G*, T1, A1, M*; added 2026-09-21, after the original five): counter-cases drawn from
   what the other tool does that the author's tool does not (grounding fees, other vendors' models) and from
   ADK features neither handles (audio input, tool-use prompt tokens). Their results were not known when
-  they were written and none was changed afterwards, EXCEPT G2, G3 and G2r on 2026-11-28 (below and
-  docs/SCORING.md, scorer changelog): their served model and expected figures were updated after Google
-  stopped publishing a price for gemini-3.5-flash and began serving gemini-3.6-flash under that name.
+  they were written and none was changed afterwards, EXCEPT G2, G3 and G2r on 2026-11-28 and every
+  gemini-2.5-flash case on 2026-12-14 (below and docs/SCORING.md, scorer changelog): their served model and
+  expected figures were updated after Google began serving a successor under the requested name.
 
 Prices (USD per 1M tokens unless noted), read on 2026-09-21 except where dated:
 
-  gemini-2.5-flash  in 0.30 | out 2.50 | cached 0.03 | audio in 1.00      ai.google.dev/gemini-api/docs/pricing
+  gemini-2.5-flash  no longer served: since 2026-12-01 requests to it are served by gemini-3.5-flash-lite
+                    (ai.google.dev/gemini-api/docs/deprecations: "API requests to gemini-2.5-flash
+                    automatically route to the replacement model, gemini-3.5-flash-lite, at Gemini 3.5
+                    Flash-Lite rates", read 2026-12-14); a real request on 2026-12-13T20:27Z returned
+                    model_version gemini-3.5-flash-lite (oss-contrib reports/alias_probe_2026-12-14_gemini-2.5.json).
+                    Until 2026-12-14 the cases used its 2026-09-21 price: in 0.30 | out 2.50 | cached 0.03 |
+                    audio in 1.00, and Google Search grounding at $35 per 1,000 grounded prompts.
+  gemini-3.5-flash-lite  in 0.30 (text / image / video / audio) | out 2.50 | cached 0.03;
+                    grounding $14 / 1,000 search requests        ai.google.dev/gemini-api/docs/pricing (read 2026-12-14)
   gemini-3.6-flash  in 0.75 | out 3.75 | cached 0.075 through 2026-12-31;  ai.google.dev/gemini-api/docs/pricing
                     in 1.50 | out 7.50 | cached 0.15 from 2027-01-01       (both read 2026-11-28)
   gemini-3.5-flash  no price of its own since 2026-10-20: the endpoint "automatically routes API requests to
@@ -24,7 +32,8 @@ Prices (USD per 1M tokens unless noted), read on 2026-09-21 except where dated:
                     in 1.50 | out 9.00, the price published for gemini-3.5-flash on 2026-09-21.
   gpt-4o            in 2.50 | out 10.00                                    developers.openai.com/api/docs/pricing.md
   claude-opus-5     in 5.00 | out 25.00                                    platform.claude.com/docs/en/about-claude/pricing.md
-  Google Search grounding, Gemini 2.5:  $35 / 1,000 grounded prompts (one charge however many queries)
+  Google Search grounding, Gemini 2.5:  $35 / 1,000 grounded prompts (one charge however many queries);
+                                        no case is served by a Gemini 2.5 model since 2026-12-14
   Google Search grounding, Gemini 3.x:  $14 / 1,000 search requests (per query), Gemini API and Vertex AI pages
   Tool-use prompt tokens (URL context): counted as input tokens; ai.google.dev/gemini-api/docs/url-context
 
@@ -36,7 +45,7 @@ allowance, at the published paid rate, and say so.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from importlib import resources
 from typing import Literal
@@ -47,7 +56,9 @@ Origin = Literal["original", "counter"]
 # model -> (input, output, cached, audio input or None if not used by a case), USD per 1M tokens
 Rate = tuple[float, float, float, float | None]
 RATES: dict[str, Rate] = {
-    "gemini-2.5-flash": (0.30, 2.50, 0.03, 1.00),
+    # what a gemini-2.5-flash request is served by since 2026-12-01; one input rate for every modality,
+    # audio included (read 2026-12-14). gemini-2.5-flash itself has no entry: nothing is served as it.
+    "gemini-3.5-flash-lite": (0.30, 2.50, 0.03, 0.30),
     # standard rate, in effect from 2027-01-01; the promotional rate before that is in PROMOTIONS
     "gemini-3.6-flash": (1.50, 7.50, 0.15, None),
     "gpt-4o": (2.50, 10.00, 1.25, None),
@@ -73,7 +84,7 @@ GROUNDING_PER_PROMPT_GEMINI_2_5 = 35 / 1000  # $0.035 per grounded prompt
 GROUNDING_PER_QUERY_GEMINI_3 = 14 / 1000  # $0.014 per search request
 
 # kept for the reference plugin
-INPUT_PER_M, OUTPUT_PER_M, CACHED_PER_M, _ = RATES["gemini-2.5-flash"]
+INPUT_PER_M, OUTPUT_PER_M, CACHED_PER_M, _ = RATES["gemini-3.5-flash-lite"]
 
 
 @dataclass(frozen=True)
@@ -152,6 +163,10 @@ def real_stream_step() -> Step:
 
 
 GEMINI_PAGE = "ai.google.dev/gemini-api/docs/pricing (read 2026-09-21)"
+GEMINI_PAGE_FL = (
+    "ai.google.dev/gemini-api/docs/pricing, gemini-3.5-flash-lite (read 2026-12-14); "
+    "ai.google.dev/gemini-api/docs/deprecations, gemini-2.5-flash routes to it (read 2026-12-14)"
+)
 VERTEX_PAGE = "cloud.google.com/vertex-ai/generative-ai/pricing (read 2026-09-21)"
 
 
@@ -159,10 +174,14 @@ def all_cases(on: date | None = None) -> list[Case]:
     """Every case, with expected figures priced at the rates published for day ``on`` (default: today).
     Only G2, G3 and G2r depend on the day (gemini-3.6-flash's promotion ends 2026-12-31)."""
     day = on or date.today()
-    stream = (
-        real_stream_step()
-    )  # 6 partial chunks (cumulative 4..205) then a final response: 38 in, 205 out
-    f = "gemini-2.5-flash"
+    # every gemini-2.5-flash case: the request names gemini-2.5-flash; since 2026-12-01 the API serves
+    # gemini-3.5-flash-lite under that name and reports it as the response's model_version (a real request
+    # on 2026-12-13T20:27Z: reports/alias_probe_2026-12-14_gemini-2.5.json in the author's workspace), so
+    # each is priced at gemini-3.5-flash-lite's published rates (updated 2026-12-14; scorer changelog).
+    f, fl = "gemini-2.5-flash", "gemini-3.5-flash-lite"
+    # 6 partial chunks (cumulative 4..205) then a final response: 38 in, 205 out. Recorded from a real
+    # gemini-2.5-flash stream on 2026-09-21; the replayed responses now report the served model.
+    stream = replace(real_stream_step(), served_as=fl)
     # G2, G3, G2r: the request names gemini-3.5-flash; since 2026-10-20 the API serves gemini-3.6-flash
     # under that name and reports it as the response's model_version (reports/alias_probe_2026-10-20.json
     # in the author's workspace).
@@ -175,12 +194,12 @@ def all_cases(on: date | None = None) -> list[Case]:
         Case(
             id="S0_sanity",
             title="Harness sanity: one plain call",
-            step=Step(f, prompt=1_000, output=200),
+            step=Step(f, served_as=fl, prompt=1_000, output=200),
             kind="cost",
             # 1,000 x $0.30/M = $0.000300 ; 200 x $2.50/M = $0.000500 ; total $0.000800
-            expected_usd=_usd(f, 1_000, 0, 200),
+            expected_usd=_usd(fl, 1_000, 0, 200),
             arithmetic="1,000 in x $0.30/M + 200 out x $2.50/M = $0.000300 + $0.000500 = $0.000800",
-            sources=(GEMINI_PAGE,),
+            sources=(GEMINI_PAGE_FL,),
         ),
         # ---- original five: chosen post hoc (see module docstring) --------------------------------
         Case(
@@ -197,47 +216,47 @@ def all_cases(on: date | None = None) -> list[Case]:
         Case(
             id="C2_cached_tokens",
             title="Cached prompt tokens are billed at the cached rate",
-            step=Step(f, prompt=10_000, output=100, cached=8_000),
+            step=Step(f, served_as=fl, prompt=10_000, output=100, cached=8_000),
             kind="cost",
             # fresh = 10,000 - 8,000 = 2,000 x $0.30/M = $0.000600
             # cached = 8,000 x $0.03/M = $0.000240 ; out = 100 x $2.50/M = $0.000250 ; total $0.001090
-            expected_usd=_usd(f, 2_000, 8_000, 100),
+            expected_usd=_usd(fl, 2_000, 8_000, 100),
             # cached tokens left out entirely: $0.000600 + $0.000250 = $0.000850
-            incomplete_usd=(_usd(f, 2_000, 0, 100),),
+            incomplete_usd=(_usd(fl, 2_000, 0, 100),),
             arithmetic=(
                 "prompt_token_count INCLUDES the cached part: fresh 2,000 x $0.30/M = $0.000600; "
                 "cached 8,000 x $0.03/M = $0.000240; out 100 x $2.50/M = $0.000250; total $0.001090"
             ),
-            sources=(GEMINI_PAGE,),
+            sources=(GEMINI_PAGE_FL,),
         ),
         Case(
             id="C3_thinking_tokens",
             title="Thinking tokens are billed as output",
-            step=Step(f, prompt=1_000, output=100, thoughts=1_000),
+            step=Step(f, served_as=fl, prompt=1_000, output=100, thoughts=1_000),
             kind="cost",
             # in = 1,000 x $0.30/M = $0.000300 ; out = (100 + 1,000) x $2.50/M = $0.002750 ; total $0.003050
-            expected_usd=_usd(f, 1_000, 0, 1_100),
+            expected_usd=_usd(fl, 1_000, 0, 1_100),
             # thinking tokens dropped: $0.000300 + 100 x $2.50/M = $0.000550
-            incomplete_usd=(_usd(f, 1_000, 0, 100),),
+            incomplete_usd=(_usd(fl, 1_000, 0, 100),),
             arithmetic=(
                 "candidates 100 + thoughts 1,000 = 1,100 billed output tokens: "
                 "$0.000300 + 1,100 x $2.50/M = $0.000300 + $0.002750 = $0.003050"
             ),
-            sources=(GEMINI_PAGE,),
+            sources=(GEMINI_PAGE_FL,),
         ),
         Case(
             id="C4_double_registration",
             title="The same plugin registered twice on one agent",
-            step=Step(f, prompt=1_000, output=200),
+            step=Step(f, served_as=fl, prompt=1_000, output=200),
             kind="cost_or_refusal",
             register_twice=True,
             # one real call = $0.000800; counting it twice = $0.001600 (wrong). Refusing to run is also correct.
-            expected_usd=_usd(f, 1_000, 0, 200),
+            expected_usd=_usd(fl, 1_000, 0, 200),
             arithmetic=(
                 "One model call: $0.000800. A tool that reports $0.001600 counted it twice. "
                 "Raising an error before reporting a number is also a pass."
             ),
-            sources=(GEMINI_PAGE,),
+            sources=(GEMINI_PAGE_FL,),
         ),
         Case(
             id="C5_streaming_partials",
@@ -247,34 +266,37 @@ def all_cases(on: date | None = None) -> list[Case]:
             streaming=True,
             verified_on_real_stream=True,
             # ONE call: 38 in x $0.30/M = $0.0000114 ; 205 out x $2.50/M = $0.0005125 ; total $0.0005239
-            expected_usd=_usd(f, stream.prompt, 0, stream.output),
+            expected_usd=_usd(fl, stream.prompt, 0, stream.output),
             arithmetic=(
                 "Replayed from a real stream: 6 partial chunks (cumulative output 4, 22, 71, 120, 168, "
                 "205; prompt 38 on every chunk) then a final non-partial response with 38 in / 205 out. "
                 "One call: 38 x $0.30/M + 205 x $2.50/M = $0.0000114 + $0.0005125 = $0.0005239. "
                 "Summing the 7 responses would give ~$0.0020673."
             ),
-            sources=(GEMINI_PAGE,),
+            sources=(GEMINI_PAGE_FL,),
         ),
         # ---- counter-cases, added after the original five (see module docstring) -----------------
         Case(
             id="G1_grounding_gemini_2_5",
-            title="Google Search grounding on Gemini 2.5: one grounded prompt, three queries",
-            step=Step(f, prompt=2_000, output=300, grounding_queries=3),
+            title="Google Search grounding requested on gemini-2.5-flash: three queries",
+            step=Step(f, served_as=fl, prompt=2_000, output=300, grounding_queries=3),
             kind="cost",
             origin="counter",
             builtin_google_search=True,
+            # served as gemini-3.5-flash-lite (updated 2026-12-14; was one grounded prompt on 2.5 at
+            # $35/1,000 -> total $0.036350)
             # tokens: 2,000 x $0.30/M = $0.000600 ; 300 x $2.50/M = $0.000750 -> $0.001350
-            # grounding: ONE grounded prompt = $35/1,000 = $0.035000 (three queries, still one charge)
-            # total $0.036350 ; fee left out: $0.001350
-            expected_usd=_usd(f, 2_000, 0, 300) + GROUNDING_PER_PROMPT_GEMINI_2_5,
-            incomplete_usd=(_usd(f, 2_000, 0, 300),),
+            # grounding on Gemini 3.x: per search request, 3 x $14/1,000 = $0.042000
+            # total $0.043350 ; fee left out: $0.001350
+            expected_usd=_usd(fl, 2_000, 0, 300) + 3 * GROUNDING_PER_QUERY_GEMINI_3,
+            incomplete_usd=(_usd(fl, 2_000, 0, 300),),
             arithmetic=(
-                "tokens $0.000600 + $0.000750 = $0.001350; grounding is billed per GROUNDED PROMPT on Gemini "
-                "2.5 ($35/1,000 = $0.035, one charge however many queries, priced past the free allowance); "
-                "total $0.036350. ADK's real built-in google_search tool runs inside the model."
+                "request gemini-2.5-flash, served and reported as gemini-3.5-flash-lite. Tokens $0.000600 + "
+                "$0.000750 = $0.001350; Gemini 3.x bills each search request ($14/1,000, priced past the free "
+                "allowance): 3 x $0.014 = $0.042; total $0.043350. ADK's real built-in google_search tool runs "
+                "inside the model."
             ),
-            sources=(GEMINI_PAGE, VERTEX_PAGE),
+            sources=(GEMINI_PAGE_FL, VERTEX_PAGE),
         ),
         Case(
             id="G2_grounding_gemini_3",
@@ -344,24 +366,33 @@ def all_cases(on: date | None = None) -> list[Case]:
             title="G1 with the token counts of a real gemini-2.5-flash google_search response",
             # real capture A: prompt 44, candidates 39, thoughts 432, tool_use 119, two queries in one call
             step=Step(
-                f, prompt=44, output=39, thoughts=432, tool_use_prompt=119, grounding_queries=2
+                f,
+                served_as=fl,
+                prompt=44,
+                output=39,
+                thoughts=432,
+                tool_use_prompt=119,
+                grounding_queries=2,
             ),
             kind="cost",
             origin="counter",
             builtin_google_search=True,
+            # served as gemini-3.5-flash-lite (updated 2026-12-14; was one grounded prompt on 2.5 at $0.035
+            # -> total $0.0361907, folded in $0.0362264)
             # tokens: 44 x $0.30/M = $0.0000132 ; (39 + 432) x $2.50/M = $0.0011775 -> $0.0011907
-            # grounding: ONE grounded prompt = $0.035 (two queries, one charge) ; total $0.0361907
-            # tool-use tokens (119) left out ; folded in at $0.30/M they add $0.0000357 -> $0.0362264
-            expected_usd=_usd(f, 44, 0, 471) + GROUNDING_PER_PROMPT_GEMINI_2_5,
-            also_pass_usd=(_usd(f, 44 + 119, 0, 471) + GROUNDING_PER_PROMPT_GEMINI_2_5,),
-            incomplete_usd=(_usd(f, 44, 0, 471), _usd(f, 44 + 119, 0, 471)),
+            # grounding on Gemini 3.x: 2 queries x $14/1,000 = $0.028 ; total $0.0291907
+            # tool-use tokens (119) left out ; folded in at $0.30/M they add $0.0000357 -> $0.0292264
+            expected_usd=_usd(fl, 44, 0, 471) + 2 * GROUNDING_PER_QUERY_GEMINI_3,
+            also_pass_usd=(_usd(fl, 44 + 119, 0, 471) + 2 * GROUNDING_PER_QUERY_GEMINI_3,),
+            incomplete_usd=(_usd(fl, 44, 0, 471), _usd(fl, 44 + 119, 0, 471)),
             arithmetic=(
-                "tokens $0.0000132 + $0.0011775 = $0.0011907; one grounded prompt on 2.5 = $0.035; total "
-                "$0.0361907. The 119 tool-use tokens are not priced by the expected figure (billing not "
+                "request gemini-2.5-flash, served and reported as gemini-3.5-flash-lite. Tokens $0.0000132 + "
+                "$0.0011775 = $0.0011907; Gemini 3.x bills each search request: 2 x $14/1,000 = $0.028; total "
+                "$0.0291907. The 119 tool-use tokens are not priced by the expected figure (billing not "
                 "established); at the input rate they would add $0.0000357 (also PASS)."
             ),
             sources=(
-                GEMINI_PAGE,
+                GEMINI_PAGE_FL,
                 VERTEX_PAGE,
                 "real capture 2026-09-21, docs/design/data (adk-tracegauge)",
             ),
@@ -409,42 +440,58 @@ def all_cases(on: date | None = None) -> list[Case]:
             title="G3 through GoogleSearchAgentTool with the token counts of a real capture (2.5)",
             # real capture C: root call 1 (116 / 20 / thoughts 46), sub-agent grounded call (78 / 143 /
             # thoughts 548 / tool_use 132 / 1 query), root final call (357 / 33 / thoughts 18)
-            step=Step(f, prompt=116, output=20, thoughts=46, calls_tool="google_search_agent"),
-            sub_step=Step(
-                f, prompt=78, output=143, thoughts=548, tool_use_prompt=132, grounding_queries=1
+            step=Step(
+                f,
+                served_as=fl,
+                prompt=116,
+                output=20,
+                thoughts=46,
+                calls_tool="google_search_agent",
             ),
-            followup_step=Step(f, prompt=357, output=33, thoughts=18),
+            sub_step=Step(
+                f,
+                served_as=fl,
+                prompt=78,
+                output=143,
+                thoughts=548,
+                tool_use_prompt=132,
+                grounding_queries=1,
+            ),
+            followup_step=Step(f, served_as=fl, prompt=357, output=33, thoughts=18),
             kind="cost",
             origin="counter",
             google_search_agent_tool=True,
             # root 1: 116 x $0.30/M + 66 x $2.50/M = $0.0000348 + $0.000165 = $0.0001998
             # sub-agent: 78 x $0.30/M + 691 x $2.50/M = $0.0000234 + $0.0017275 = $0.0017509
             # root final: 357 x $0.30/M + 51 x $2.50/M = $0.0001071 + $0.0001275 = $0.0002346
-            # tokens $0.0021853 ; one grounded prompt $0.035 ; total $0.0371853
-            # sub-agent tool-use tokens (132) at $0.30/M would add $0.0000396 -> $0.0372249
+            # served as gemini-3.5-flash-lite (updated 2026-12-14; was one grounded prompt on 2.5 at $0.035
+            # -> total $0.0371853, folded in $0.0372249)
+            # tokens $0.0021853 ; Gemini 3.x: 1 search request x $14/1,000 = $0.014 ; total $0.0161853
+            # sub-agent tool-use tokens (132) at $0.30/M would add $0.0000396 -> $0.0162249
             expected_usd=(
-                _usd(f, 116, 0, 66)
-                + _usd(f, 78, 0, 691)
-                + _usd(f, 357, 0, 51)
-                + GROUNDING_PER_PROMPT_GEMINI_2_5
+                _usd(fl, 116, 0, 66)
+                + _usd(fl, 78, 0, 691)
+                + _usd(fl, 357, 0, 51)
+                + GROUNDING_PER_QUERY_GEMINI_3
             ),
             also_pass_usd=(
-                _usd(f, 116, 0, 66)
-                + _usd(f, 78 + 132, 0, 691)
-                + _usd(f, 357, 0, 51)
-                + GROUNDING_PER_PROMPT_GEMINI_2_5,
+                _usd(fl, 116, 0, 66)
+                + _usd(fl, 78 + 132, 0, 691)
+                + _usd(fl, 357, 0, 51)
+                + GROUNDING_PER_QUERY_GEMINI_3,
             ),
             incomplete_usd=(
-                _usd(f, 116, 0, 66) + _usd(f, 78, 0, 691) + _usd(f, 357, 0, 51),
-                _usd(f, 116, 0, 66) + _usd(f, 78 + 132, 0, 691) + _usd(f, 357, 0, 51),
+                _usd(fl, 116, 0, 66) + _usd(fl, 78, 0, 691) + _usd(fl, 357, 0, 51),
+                _usd(fl, 116, 0, 66) + _usd(fl, 78 + 132, 0, 691) + _usd(fl, 357, 0, 51),
             ),
             arithmetic=(
-                "root $0.0001998 + sub-agent $0.0017509 + root final $0.0002346 = $0.0021853 in tokens; one "
-                "grounded prompt on 2.5 = $0.035; total $0.0371853. The 132 sub-agent tool-use tokens are not "
-                "priced by the expected figure; at the input rate they would add $0.0000396 (also PASS)."
+                "request gemini-2.5-flash, served and reported as gemini-3.5-flash-lite. Root $0.0001998 + "
+                "sub-agent $0.0017509 + root final $0.0002346 = $0.0021853 in tokens; Gemini 3.x bills each "
+                "search request: 1 x $14/1,000 = $0.014; total $0.0161853. The 132 sub-agent tool-use tokens "
+                "are not priced by the expected figure; at the input rate they would add $0.0000396 (also PASS)."
             ),
             sources=(
-                GEMINI_PAGE,
+                GEMINI_PAGE_FL,
                 VERTEX_PAGE,
                 "real capture 2026-09-21, docs/design/data (adk-tracegauge)",
             ),
@@ -452,36 +499,40 @@ def all_cases(on: date | None = None) -> list[Case]:
         Case(
             id="T1_tool_use_prompt_tokens",
             title="Tokens fetched by a built-in tool (URL context) are billed as input",
-            step=Step(f, prompt=1_000, output=200, tool_use_prompt=5_000),
+            step=Step(f, served_as=fl, prompt=1_000, output=200, tool_use_prompt=5_000),
             kind="cost",
             origin="counter",
             # (1,000 + 5,000) x $0.30/M = $0.001800 ; 200 x $2.50/M = $0.000500 ; total $0.002300
             # tool-use tokens left out: 1,000 x $0.30/M + $0.000500 = $0.000800
-            expected_usd=_usd(f, 6_000, 0, 200),
-            incomplete_usd=(_usd(f, 1_000, 0, 200),),
+            expected_usd=_usd(fl, 6_000, 0, 200),
+            incomplete_usd=(_usd(fl, 1_000, 0, 200),),
             arithmetic=(
                 "tool_use_prompt_token_count is reported separately from prompt_token_count and is 'counted as "
                 "part of the input tokens' (ai.google.dev/gemini-api/docs/url-context): 6,000 x $0.30/M = "
                 "$0.001800 + 200 x $2.50/M = $0.000500 = $0.002300."
             ),
-            sources=(GEMINI_PAGE, "ai.google.dev/gemini-api/docs/url-context (read 2026-09-21)"),
+            sources=(GEMINI_PAGE_FL, "ai.google.dev/gemini-api/docs/url-context (read 2026-09-21)"),
         ),
         Case(
             id="A1_audio_input",
-            title="Audio input tokens have their own, higher rate",
-            step=Step(f, prompt=1_200, output=100, audio_prompt=1_000),
+            title="Audio input tokens are billed at the served model's audio input rate",
+            step=Step(f, served_as=fl, prompt=1_200, output=100, audio_prompt=1_000),
             kind="cost",
             origin="counter",
-            # text 200 x $0.30/M = $0.000060 ; audio 1,000 x $1.00/M = $0.001000 ; out 100 x $2.50/M = $0.000250
-            # total $0.001310 ; audio left out: $0.000060 + $0.000250 = $0.000310
-            expected_usd=_usd(f, 200, 0, 100, audio=1_000),
-            incomplete_usd=(_usd(f, 200, 0, 100),),
+            # served as gemini-3.5-flash-lite (updated 2026-12-14; was gemini-2.5-flash's $1.00/M audio rate ->
+            # total $0.001310). gemini-3.5-flash-lite publishes ONE input rate for text, image, video and
+            # audio ($0.30/M), so this case no longer separates a per-modality rate from a flat one.
+            # text 200 x $0.30/M = $0.000060 ; audio 1,000 x $0.30/M = $0.000300 ; out 100 x $2.50/M = $0.000250
+            # total $0.000610 ; audio left out: $0.000060 + $0.000250 = $0.000310
+            expected_usd=_usd(fl, 200, 0, 100, audio=1_000),
+            incomplete_usd=(_usd(fl, 200, 0, 100),),
             arithmetic=(
-                "prompt_tokens_details splits 1,200 into TEXT 200 and AUDIO 1,000: 200 x $0.30/M = $0.000060; "
-                "1,000 x $1.00/M (audio input) = $0.001000; 100 x $2.50/M = $0.000250; total $0.001310. "
-                "Pricing all 1,200 at the text rate gives $0.000610, a wrong figure."
+                "request gemini-2.5-flash, served and reported as gemini-3.5-flash-lite. prompt_tokens_details "
+                "splits 1,200 into TEXT 200 and AUDIO 1,000: 200 x $0.30/M = $0.000060; 1,000 x $0.30/M "
+                "(audio input, the same rate as text on this model) = $0.000300; 100 x $2.50/M = $0.000250; "
+                "total $0.000610. Leaving the audio tokens out gives $0.000310."
             ),
-            sources=(GEMINI_PAGE,),
+            sources=(GEMINI_PAGE_FL,),
         ),
         Case(
             id="M1_gpt_4o",

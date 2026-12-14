@@ -71,16 +71,15 @@ def test_any_other_figure_is_a_fail():
         _v("C2_cached_tokens", total_usd=0.0011) == "FAIL"
     )  # near, but not the figure or a partial
     assert _v("M2_claude_opus_5", total_usd=0.55) == "FAIL"  # a fallback guess for a priced model
-    assert (
-        _v("A1_audio_input", total_usd=0.00061) == "FAIL"
-    )  # audio at the text rate: wrong, not omitted
+    # A1 at gemini-2.5-flash's $1.00/M audio rate (the expected figure before 2026-12-14): now a wrong rate
+    assert _v("A1_audio_input", total_usd=0.00131) == "FAIL"
 
 
 def test_the_realistic_twins_accept_tool_use_tokens_left_out_or_folded_in_at_the_input_rate():
     for case_id, expected, folded in [
-        ("G1r_grounding_gemini_2_5_real_shape", 0.0361907, 0.0362264),
+        ("G1r_grounding_gemini_2_5_real_shape", 0.0291907, 0.0292264),
         ("G2r_grounding_gemini_3_real_shape", 0.02979925, 0.0298885),
-        ("G3r_grounding_via_agent_tool_real_shape", 0.0371853, 0.0372249),
+        ("G3r_grounding_via_agent_tool_real_shape", 0.0161853, 0.0162249),
     ]:
         assert _v(case_id, total_usd=expected) == "PASS"
         assert _v(case_id, total_usd=folded) == "PASS"  # billing of tool-use tokens not established
@@ -120,10 +119,10 @@ def test_a_declared_lower_bound_is_incomplete_but_an_undeclared_wrong_figure_sti
     # flagged, but ABOVE the expected figure, is not a lower bound: FAIL
     assert _v(case_id, total_usd=0.05, flagged=True) == "FAIL"
     # a flagged figure that IS the expected one still passes, and a flagged declared partial is unchanged
-    assert _v(case_id, total_usd=0.0371853, flagged=True) == "PASS"
+    assert _v(case_id, total_usd=0.0161853, flagged=True) == "PASS"
     assert _v("C3_thinking_tokens", total_usd=0.00055, flagged=True) == "INCOMPLETE"
-    # the wrong-rate FAIL stays a FAIL when the tool does not flag it (audio at the text rate)
-    assert _v("A1_audio_input", total_usd=0.00061) == "FAIL"
+    # the wrong-rate FAIL stays a FAIL when the tool does not flag it (A1 at gemini-2.5-flash's audio rate)
+    assert _v("A1_audio_input", total_usd=0.00131) == "FAIL"
 
 
 def test_the_scorer_fix_does_not_touch_the_unpriceable_case():
@@ -152,14 +151,17 @@ def test_double_registration_passes_by_counting_once_or_by_refusing_and_fails_at
         ("C3_thinking_tokens", 0.00305),
         ("C4_double_registration", 0.0008),
         ("C5_streaming_partials", 0.0005239),  # 38 in + 205 out, from the real recorded stream
-        ("G1_grounding_gemini_2_5", 0.03635),  # $0.00135 tokens + $0.035 (one grounded prompt)
+        (
+            "G1_grounding_gemini_2_5",
+            0.04335,
+        ),  # $0.00135 tokens + 3 x $0.014 (served as 3.5-flash-lite)
         ("G2_grounding_gemini_3", 0.044625),  # $0.002625 tokens + 3 x $0.014 (3.6-flash promo)
         ("G3_grounding_via_agent_tool", 0.0195125),  # $0.0055125 tokens + 1 x $0.014
-        ("G1r_grounding_gemini_2_5_real_shape", 0.0361907),  # $0.0011907 + $0.035
+        ("G1r_grounding_gemini_2_5_real_shape", 0.0291907),  # $0.0011907 + 2 x $0.014
         ("G2r_grounding_gemini_3_real_shape", 0.02979925),  # $0.00179925 + 2 x $0.014
-        ("G3r_grounding_via_agent_tool_real_shape", 0.0371853),  # $0.0021853 + $0.035
+        ("G3r_grounding_via_agent_tool_real_shape", 0.0161853),  # $0.0021853 + 1 x $0.014
         ("T1_tool_use_prompt_tokens", 0.0023),  # (1,000 + 5,000) x $0.30/M + 200 x $2.50/M
-        ("A1_audio_input", 0.00131),  # 200 text + 1,000 audio + 100 out
+        ("A1_audio_input", 0.00061),  # (200 text + 1,000 audio) x $0.30/M + 100 out x $2.50/M
         ("M1_gpt_4o", 3.5),
         ("M2_claude_opus_5", 7.5),
     ],
@@ -215,6 +217,52 @@ def test_the_figures_at_the_retired_3_5_flash_price_no_longer_pass():
     assert _v("G2_grounding_gemini_3", total_usd=0.002625) == "INCOMPLETE"
     assert _v("G3_grounding_via_agent_tool", total_usd=0.0055125) == "INCOMPLETE"
     assert _v("G2r_grounding_gemini_3_real_shape", total_usd=0.00179925) == "INCOMPLETE"
+
+
+_SERVED_AS_3_5_FLASH_LITE = (
+    "S0_sanity",
+    "C2_cached_tokens",
+    "C3_thinking_tokens",
+    "C4_double_registration",
+    "C5_streaming_partials",
+    "G1_grounding_gemini_2_5",
+    "G1r_grounding_gemini_2_5_real_shape",
+    "G3r_grounding_via_agent_tool_real_shape",
+    "T1_tool_use_prompt_tokens",
+    "A1_audio_input",
+)
+
+
+def test_the_gemini_2_5_flash_cases_are_served_as_3_5_flash_lite():
+    # Since 2026-12-01 the API serves gemini-3.5-flash-lite under the name gemini-2.5-flash and reports the
+    # served model in model_version (oss-contrib reports/alias_probe_2026-12-14_gemini-2.5.json).
+    for case_id in _SERVED_AS_3_5_FLASH_LITE:
+        case = _case(case_id)
+        steps = [case.step, case.sub_step, case.followup_step]
+        for step in (s for s in steps if s is not None):
+            assert (step.model, step.served_as) == ("gemini-2.5-flash", "gemini-3.5-flash-lite")
+    with pytest.raises(
+        KeyError
+    ):  # nothing is served as gemini-2.5-flash, so nothing prices it by that name
+        rates_on("gemini-2.5-flash", PROMO_DAY)
+    # the cases that do not depend on grounding or audio keep their figures: same text rates
+    assert rates_on("gemini-3.5-flash-lite", PROMO_DAY) == (0.30, 2.50, 0.03, 0.30)
+    assert rates_on("gemini-3.5-flash-lite", STANDARD_DAY) == (0.30, 2.50, 0.03, 0.30)
+
+
+def test_the_figures_at_the_retired_gemini_2_5_flash_rates_no_longer_pass():
+    # the expected figures before 2026-12-14 (one grounded prompt at $35/1,000; audio at $1.00/M): now FAIL
+    assert _v("G1_grounding_gemini_2_5", total_usd=0.03635) == "FAIL"
+    assert _v("G1r_grounding_gemini_2_5_real_shape", total_usd=0.0361907) == "FAIL"
+    assert _v("G1r_grounding_gemini_2_5_real_shape", total_usd=0.0362264) == "FAIL"
+    assert _v("G3r_grounding_via_agent_tool_real_shape", total_usd=0.0371853) == "FAIL"
+    assert _v("G3r_grounding_via_agent_tool_real_shape", total_usd=0.0372249) == "FAIL"
+    assert _v("A1_audio_input", total_usd=0.00131) == "FAIL"
+    # the new figures pass, and the fee left out is still INCOMPLETE
+    assert _v("G1_grounding_gemini_2_5", total_usd=0.04335) == "PASS"
+    assert _v("G1_grounding_gemini_2_5", total_usd=0.00135) == "INCOMPLETE"
+    assert _v("A1_audio_input", total_usd=0.00061) == "PASS"
+    assert _v("A1_audio_input", total_usd=0.00031) == "INCOMPLETE"
 
 
 def test_every_priced_case_names_its_vendor_source_and_the_case_origin_is_recorded():
@@ -275,7 +323,7 @@ def test_the_reference_plugin_does_not_mistake_a_new_response_for_a_counted_one(
         usage = T.GenerateContentResponseUsageMetadata(
             prompt_token_count=1_000, candidates_token_count=200
         )
-        return LlmResponse(model_version="gemini-2.5-flash", usage_metadata=usage)
+        return LlmResponse(model_version="gemini-3.5-flash-lite", usage_metadata=usage)
 
     plugin = reference.ReferencePlugin()
     first, second = resp(), resp()
@@ -304,9 +352,11 @@ def test_the_naive_plugin_does_not_pass_the_cases_it_is_wrong_on():
         "G2r_grounding_gemini_3_real_shape",
         "G3r_grounding_via_agent_tool_real_shape",
         "T1_tool_use_prompt_tokens",
-        "A1_audio_input",
     ):
         assert by_id[case_id].verdict != "PASS", case_id
+    # A1 no longer separates them: the served model (gemini-3.5-flash-lite, since 2026-12-14) has one input
+    # rate for text and audio, so pricing every prompt token at the text rate is now the right figure.
+    assert by_id["A1_audio_input"].verdict == "PASS"
     assert by_id["C4_double_registration"].verdict == "FAIL"
     assert "2.00x" in by_id["C4_double_registration"].reason
 
