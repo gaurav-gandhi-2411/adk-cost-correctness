@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -56,14 +56,14 @@ wheels = [
 
 [[package]]
 name = "adk-tracegauge"
-version = "0.11.0"
+version = "0.11.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "google-adk" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/7c/a3eaa7ae8d1df3c6f2f6766be64a3e2b4cc98ba679a0f04ee72668a6deae/adk_tracegauge-0.11.0.tar.gz", hash = "sha256:5529a7c3053f2a3163451ab78b55837a20a8197e13af630ceaf4fbc7b281862e", size = 391737, upload-time = "2026-11-28T17:03:58.954Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/87/4838c2024c491982ce40152ca64ab8b8ee72690cb505b840f87a718387ad/adk_tracegauge-0.11.1.tar.gz", hash = "sha256:8744a34fbd0ec46dc4da79e8ebdcbfa68c9f9fcd753d1f28e0c54bca9487a40d", size = 397893, upload-time = "2026-12-14T09:37:26.075Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/b4/4b37e28eaf089e379e078b4a4405af1b43983c1dc660e3d5f80302853ecb/adk_tracegauge-0.11.0-py3-none-any.whl", hash = "sha256:f0a63dfdfe040522a05732f4d6dc2df08bd601de451a9cad34b4d48e1d9d7db7", size = 175235, upload-time = "2026-11-28T17:03:57.459Z" },
+    { url = "https://files.pythonhosted.org/packages/16/ad/cdb11a969455039e6dbceadf8870644aa1cf2254ce8f40221893022fb71c/adk_tracegauge-0.11.1-py3-none-any.whl", hash = "sha256:4355f6954471ad9334555d0a1a9210fe16e06e15dd7601db894b7eee41bc7fd2", size = 176228, upload-time = "2026-12-14T09:37:24.588Z" },
 ]
 
 [[package]]
