@@ -52,14 +52,16 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 | adk-tracegauge 0.11.1 (PyPI, latest) | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.1_adk-2.15.1_15cases.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
 | adk-finops 1.1.0 (PyPI) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases_g-cases-updated.md` |
-| adk-finops 1.1.0 (PyPI, latest), updated gemini-2.5-flash cases | 8 | 5 | 2 | `2026-12-14_adk-finops_1.1.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
+| adk-finops 1.1.0 (PyPI), updated gemini-2.5-flash cases | 8 | 5 | 2 | `2026-12-14_adk-finops_1.1.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
+| adk-finops 1.1.2 (PyPI, latest) | 10 | 1 | 4 | `2026-12-26_adk-finops_1.1.2_adk-2.15.1_15cases.md` |
 
 All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and 0.11.0 and adk-finops 1.1.0, scored on 2026-11-28
 on google-adk 2.15.1, the newest release that day. The 0.11.0 and 1.1.0 rows use the updated G2, G3 and G2r
 (below); the two rows marked "updated gemini-2.5-flash cases" were scored on 2026-12-14, on the same google-adk,
 after the second case update (below). adk-tracegauge 0.11.1 (released 2026-12-14) was scored the same day on
 the same cases and gives the same verdict and figure on every case as 0.11.0: its changes touch no model or
-component the cases use. These are the current results.
+component the cases use. adk-finops 1.1.2 (released 2026-12-20) was scored on 2026-12-26 on the same cases and
+the same google-adk. The adk-tracegauge 0.11.1 and adk-finops 1.1.2 rows are the current results.
 
 adk-tracegauge 0.10.2 (released 2026-11-28) gives the same verdict as 0.10.1 on every case. Its G2, G3 and G2r figures
 are lower: 0.10.2 prices `gemini-3.5-flash` at `gemini-3.6-flash`'s rates ($0.75 / $3.75), because Google routes that
@@ -99,6 +101,14 @@ rules did not change (`docs/SCORING.md`, scorer changelog 2026-12-14). Verdicts 
   gemini-2.5-flash and are right for what Google now serves. Read them as the case no longer separating the
   behaviour. A1 in particular no longer tests a separate audio rate, because the served model has none.
 
+**adk-finops 1.1.2 prices Gemini 3.x grounding, and charges it twice on one path.** Six verdicts moved, and this
+time the tool changed, not the cases. G1, G2, G1r and G2r went from INCOMPLETE to PASS: it now reads the
+response's grounding metadata and charges the published fee per search query, which adk-tracegauge 0.11.1 still
+leaves out. G3 and G3r went from PASS to FAIL: a search made through ADK's `GoogleSearchAgentTool` is charged once
+in the search sub-agent and once in the root agent, $0.028 for a query that costs $0.014. The two charges are in
+two sessions, and the suite sums all sessions; the root session's own summary shows only one of them. The
+scorecard has the mechanism. It had not been reported to the maintainer when the card was written.
+
 adk-finops 1.1.0 was released 2026-11-04. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
 case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
 "chore: update rate tracking", enlarges its bundled rate card and adds a `token_profiles.py` module. Every other
@@ -115,7 +125,7 @@ The 0.10.0 row was scored on the published wheel; the same code scored identical
 written down in advance.
 
 **adk-finops** 1.0.3 fails C1, C4, G3r, A1 and M2; 1.1.0 passes M2 and, since the 2026-12-14 case update,
-G3r and A1 (above), and fails C1 and C4. The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
+G3r and A1 (above), and fails C1 and C4; 1.1.2 fails C1, C4, G3 and G3r (above). The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
 (a model with no published price priced at a fallback rate) the maintainer wrote on 2026-09-23: "We are not
 doing a pre-check whether model pricing is available or not, and output will reflect the tokens so user can
 calculate with the available price or better way is to register it with the package as mentioned here." On C4 (a doubly

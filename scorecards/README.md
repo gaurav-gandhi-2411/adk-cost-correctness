@@ -38,6 +38,7 @@ the versions.
 | `2026-12-14_adk-tracegauge_0.11.0_adk-2.15.1_15cases_2.5-cases-updated.md` | adk-tracegauge | 0.11.0 PUBLISHED (latest release), google-adk 2.15.1, from `uv.lock`; first card on the **updated gemini-2.5-flash cases** (pre-registered in `05989b0`) | three outcomes, 15 cases | 7 PASS / 8 INCOMPLETE / 0 FAIL (G1, G1r, G3r, A1 PASS -> INCOMPLETE since 2026-12-01; `main` `43848efe` identical) |
 | `2026-12-14_adk-finops_1.1.0_adk-2.15.1_15cases_2.5-cases-updated.md` | adk-finops | 1.1.0 PUBLISHED (latest release), google-adk 2.15.1, from `uv.lock`; updated gemini-2.5-flash cases | three outcomes, 15 cases | 8 PASS / 5 INCOMPLETE / 2 FAIL (G3r, A1 FAIL -> PASS: the case changed, not the tool) |
 | `2026-12-14_adk-tracegauge_0.11.1_adk-2.15.1_15cases.md` | adk-tracegauge | 0.11.1 PUBLISHED (latest release), google-adk 2.15.1, from `uv.lock` | three outcomes, 15 cases | 7 PASS / 8 INCOMPLETE / 0 FAIL (identical to the 0.11.0 card on the same cases) |
+| `2026-12-26_adk-finops_1.1.2_adk-2.15.1_15cases.md` | adk-finops | 1.1.2 PUBLISHED (latest release), google-adk 2.15.1, from `uv.lock` | three outcomes, 15 cases | 10 PASS / 1 INCOMPLETE / 4 FAIL (G1, G2, G1r, G2r INCOMPLETE -> PASS; G3, G3r PASS -> FAIL: the `GoogleSearchAgentTool` grounding fee is charged twice) |
 
 The two superseded files are kept for history: they used the first rule and only the five cases chosen after
 the fact (see the README disclosure).
