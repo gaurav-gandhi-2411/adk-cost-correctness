@@ -107,7 +107,7 @@ response's grounding metadata and charges the published fee per search query, wh
 leaves out. G3 and G3r went from PASS to FAIL: a search made through ADK's `GoogleSearchAgentTool` is charged once
 in the search sub-agent and once in the root agent, $0.028 for a query that costs $0.014. The two charges are in
 two sessions, and the suite sums all sessions; the root session's own summary shows only one of them. The
-scorecard has the mechanism. It had not been reported to the maintainer when the card was written.
+scorecard has the mechanism. It was [reported on 2026-12-27](https://github.com/dmoonat/adk-finops/issues/4).
 
 adk-finops 1.1.0 was released 2026-11-04. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
 case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
