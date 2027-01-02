@@ -32,7 +32,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "adk-finops", marker = "extra == 'adk-finops'", specifier = "==1.1.2" },
+    { name = "adk-finops", marker = "extra == 'adk-finops'", specifier = "==1.1.4" },
     { name = "adk-tracegauge", marker = "extra == 'adk-tracegauge'", specifier = ">=0.8.1" },
     { name = "google-adk", specifier = ">=2.6.0" },
 ]
@@ -47,11 +47,11 @@ dev = [
 
 [[package]]
 name = "adk-finops"
-version = "1.1.2"
+version = "1.1.4"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2c/fd/64c5d2e8a7cb82e0e8d0f939c3c4de7d5ca6a54aba8351189e3f51337ce6/adk_finops-1.1.2.tar.gz", hash = "sha256:55081cdc33c96bb6d813a8b04043d23e3b2352ccb4d0ce5f3953acf1ee3bae12", size = 230673, upload-time = "2026-12-20T05:27:08.622Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3d/d4/fa793b300888792ab829e69d4de28eade4572e37ea802d85f9f22572f06c/adk_finops-1.1.4.tar.gz", hash = "sha256:2635fc408226a86141d83d35e67ae407651241fb444ca6ada801c83788e0f322", size = 239022, upload-time = "2026-12-28T15:15:55.317Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/54/31/bd683122f16bf674c7f7ec834606feb14c61cfc07b118ebd35621661a4ca/adk_finops-1.1.2-py3-none-any.whl", hash = "sha256:c2e88ec630a5d095aab9c68fa0c3014a625692d073072b0a820b04efbee50432", size = 220157, upload-time = "2026-12-20T05:27:07.588Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/28/9c3594c0f1468b1fd4fa4e1b48b4a3190d91eae8e670fed0ffa7759fe1ab/adk_finops-1.1.4-py3-none-any.whl", hash = "sha256:8a9f8ce37461361dbe9a3317db3f7e76be40f10ee922012eba5d5d1a05b86c20", size = 229473, upload-time = "2026-12-28T15:15:54.195Z" },
 ]
 
 [[package]]

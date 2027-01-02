@@ -50,10 +50,12 @@ its cause against the API itself; the provenance is in `docs/FIXTURE_PROVENANCE.
 | adk-tracegauge 0.11.0 (PyPI) | 11 | 4 | 0 | `2026-11-28_adk-tracegauge_0.11.0_adk-2.15.1_15cases_g-cases-updated.md` |
 | adk-tracegauge 0.11.0 (PyPI), updated gemini-2.5-flash cases | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
 | adk-tracegauge 0.11.1 (PyPI, latest) | 7 | 8 | 0 | `2026-12-14_adk-tracegauge_0.11.1_adk-2.15.1_15cases.md` |
+| adk-tracegauge 0.11.1 (PyPI, latest), re-run at the 2027 Gemini rates | 7 | 8 | 0 | `2027-01-02_adk-tracegauge_0.11.1_adk-2.15.1_15cases_2027-rates.md` |
 | adk-finops 1.0.3 (PyPI) | 5 | 5 | 5 | `2026-10-05_adk-finops_1.0.3_15cases.md` |
 | adk-finops 1.1.0 (PyPI) | 6 | 5 | 4 | `2026-11-28_adk-finops_1.1.0_adk-2.15.1_15cases_g-cases-updated.md` |
 | adk-finops 1.1.0 (PyPI), updated gemini-2.5-flash cases | 8 | 5 | 2 | `2026-12-14_adk-finops_1.1.0_adk-2.15.1_15cases_2.5-cases-updated.md` |
-| adk-finops 1.1.2 (PyPI, latest) | 10 | 1 | 4 | `2026-12-26_adk-finops_1.1.2_adk-2.15.1_15cases.md` |
+| adk-finops 1.1.2 (PyPI) | 10 | 1 | 4 | `2026-12-26_adk-finops_1.1.2_adk-2.15.1_15cases.md` |
+| adk-finops 1.1.4 (PyPI, latest) | 12 | 1 | 2 | `2027-01-02_adk-finops_1.1.4_adk-2.15.1_15cases.md` |
 
 All scored on google-adk 2.9.2, except adk-tracegauge 0.10.2 and 0.11.0 and adk-finops 1.1.0, scored on 2026-11-28
 on google-adk 2.15.1, the newest release that day. The 0.11.0 and 1.1.0 rows use the updated G2, G3 and G2r
@@ -61,7 +63,8 @@ on google-adk 2.15.1, the newest release that day. The 0.11.0 and 1.1.0 rows use
 after the second case update (below). adk-tracegauge 0.11.1 (released 2026-12-14) was scored the same day on
 the same cases and gives the same verdict and figure on every case as 0.11.0: its changes touch no model or
 component the cases use. adk-finops 1.1.2 (released 2026-12-20) was scored on 2026-12-26 on the same cases and
-the same google-adk. The adk-tracegauge 0.11.1 and adk-finops 1.1.2 rows are the current results.
+the same google-adk. adk-finops 1.1.4 (released 2026-12-28) and adk-tracegauge 0.11.1 were scored again on
+2027-01-02 on the same cases and the same google-adk. The two 2027-01-02 rows are the current results.
 
 adk-tracegauge 0.10.2 (released 2026-11-28) gives the same verdict as 0.10.1 on every case. Its G2, G3 and G2r figures
 are lower: 0.10.2 prices `gemini-3.5-flash` at `gemini-3.6-flash`'s rates ($0.75 / $3.75), because Google routes that
@@ -109,6 +112,15 @@ in the search sub-agent and once in the root agent, $0.028 for a query that cost
 two sessions, and the suite sums all sessions; the root session's own summary shows only one of them. The
 scorecard has the mechanism. It was [reported on 2026-12-27](https://github.com/dmoonat/adk-finops/issues/4).
 
+**adk-finops 1.1.3 fixed the double charge.** The maintainer fixed it the same day (commit `00f223e`, released
+as 1.1.3 on 2026-12-27) and closed the issue on 2026-12-29. 1.1.4 (2026-12-28) changes only the rate card. Scored
+on 2027-01-02, 1.1.4 passes G3 and G3r, so 10 / 1 / 4 became 12 / 1 / 2. It still fails C1 and C4.
+
+**Google's gemini-3.6-flash rate doubled on 2027-01-01**, from $0.75 / $3.75 to the $1.50 / $7.50 the cases already
+carried for that date. So the expected G2, G3 and G2r totals scored from 2027-01-01 are $0.0472500, $0.0250250 and
+$0.0315985. No verdict moved on that date. adk-finops 1.1.4 matches all three. adk-tracegauge 0.11.1 switched rates
+by itself and still leaves out only the grounding fee, flagged as incomplete.
+
 adk-finops 1.1.0 was released 2026-11-04. Against the adk-finops 1.0.3 score on google-adk 2.13.0, one
 case changed: M2 (claude-opus-5) moved from FAIL ($0.55, a fallback rate) to PASS ($7.50). 1.1.0's only code change,
 "chore: update rate tracking", enlarges its bundled rate card and adds a `token_profiles.py` module. Every other
@@ -125,7 +137,7 @@ The 0.10.0 row was scored on the published wheel; the same code scored identical
 written down in advance.
 
 **adk-finops** 1.0.3 fails C1, C4, G3r, A1 and M2; 1.1.0 passes M2 and, since the 2026-12-14 case update,
-G3r and A1 (above), and fails C1 and C4; 1.1.2 fails C1, C4, G3 and G3r (above). The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
+G3r and A1 (above), and fails C1 and C4; 1.1.2 fails C1, C4, G3 and G3r, and 1.1.4 fails C1 and C4 (above). The maintainer called C1 and C4 intended behaviour; M2 (in 1.0.3) shares C1's mechanism and was not reported separately. On C1
 (a model with no published price priced at a fallback rate) the maintainer wrote on 2026-09-23: "We are not
 doing a pre-check whether model pricing is available or not, and output will reflect the tokens so user can
 calculate with the available price or better way is to register it with the package as mentioned here." On C4 (a doubly
